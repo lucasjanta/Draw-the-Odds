@@ -22,6 +22,12 @@ public class JokerDef
     public string[] names;    // 6 idiomas (ordem do Loc.Pick)
     public string[] descs;
     public JokerId? evolvesFrom; // evolução: só aparece com o coringa de origem no cinto e toma o lugar dele
+    public JokerUnlock unlock;   // None = compra com fichas · outro = liberado jogando (JokerUnlocks)
+    public int goal;             // meta do desafio (ex.: 20 fusões)
+
+    // Liberado na jogatina em vez de comprado.
+    public JokerDef Unlock(JokerUnlock how, int goal = 1) { unlock = how; this.goal = goal; return this; }
+    public bool PlayUnlock => unlock != JokerUnlock.None;
 
     public string Name => Loc.Pick(names[0], names[1], names[2], names[3], names[4], names[5]);
     public string Desc => Loc.Pick(descs[0], descs[1], descs[2], descs[3], descs[4], descs[5]);
@@ -67,7 +73,7 @@ public static class JokerCatalog
         D(JokerId.WildCard, 60, new Color32(0xFF, 0x6E, 0xC7, 0xFF), "J",
             new[] { "WILD CARD", "CARTA CURINGA", "CARTA COMODÍN", "CARTE JOKER", "WILDE KARTE", "CARTA JOLLY" },
             new[] { "Merges never fail", "Fusão nunca falha", "La fusión nunca falla",
-                    "La fusion n'échoue jamais", "Fusion klappt immer", "La fusione non fallisce mai" }),
+                    "La fusion n'échoue jamais", "Fusion klappt immer", "La fusione non fallisce mai" }).Unlock(JokerUnlock.Merges, 20),
         D(JokerId.NearMiss, 80, new Color32(0xFF, 0x8A, 0x3D, 0xFF), "±",
             new[] { "NEAR MISS", "QUASE LÁ", "CASI", "PRESQUE", "KNAPP DANEBEN", "QUASI" },
             new[] { "Off by 1 hits like a critical", "Errar por 1 bate como crítico", "Fallar por 1 golpea como crítico",
@@ -75,7 +81,7 @@ public static class JokerCatalog
         D(JokerId.MarkedCard, 100, new Color32(0xFF, 0xD4, 0x47, 0xFF), "A",
             new[] { "MARKED CARD", "CARTA MARCADA", "CARTA MARCADA", "CARTE MARQUÉE", "GEZINKTE KARTE", "CARTA SEGNATA" },
             new[] { "1st card on each boss is EXACT", "1ª carta em cada chefe é EXATA", "1.ª carta contra cada jefe es EXACTA",
-                    "1re carte contre chaque boss est EXACTE", "1. Karte pro Boss ist EXAKT", "1ª carta su ogni boss è ESATTA" }),
+                    "1re carte contre chaque boss est EXACTE", "1. Karte pro Boss ist EXAKT", "1ª carta su ogni boss è ESATTA" }).Unlock(JokerUnlock.BeatKing),
 
         // ===================== 27/11 =====================
         D(JokerId.Clover, 0, new Color32(0x3C, 0xC8, 0x6E, 0xFF), "♣",
@@ -93,11 +99,11 @@ public static class JokerCatalog
         D(JokerId.AllIn, 70, new Color32(0xFF, 0x4A, 0x3D, 0xFF), "!",
             new[] { "ALL IN", "TUDO OU NADA", "TODO O NADA", "TAPIS", "ALL IN", "ALL IN" },
             new[] { "+1 damage on every hit, -3 max HP", "+1 de dano em todo acerto, -3 de vida máx.", "+1 de daño en cada golpe, -3 de vida máx.",
-                    "+1 dégât à chaque coup, -3 PV max", "+1 Schaden pro Treffer, -3 max. LP", "+1 danno a ogni colpo, -3 vita max" }),
+                    "+1 dégât à chaque coup, -3 PV max", "+1 Schaden pro Treffer, -3 max. LP", "+1 danno a ogni colpo, -3 vita max" }).Unlock(JokerUnlock.LastHp),
         D(JokerId.PocketAce, 90, new Color32(0x4C, 0xFF, 0x9A, 0xFF), "A+",
             new[] { "POCKET ACE", "ÁS NO BOLSO", "AS EN EL BOLSILLO", "AS DE POCHE", "ASS IN DER TASCHE", "ASSO IN TASCA" },
             new[] { "Criticals deal +3 damage", "Críticos dão +3 de dano", "Los críticos hacen +3 de daño",
-                    "Les critiques font +3 dégâts", "Kritische Treffer +3 Schaden", "I critici fanno +3 danni" }),
+                    "Les critiques font +3 dégâts", "Kritische Treffer +3 Schaden", "I critici fanno +3 danni" }).Unlock(JokerUnlock.Criticals, 25),
 
         // Evoluções (aparecem na escolha só com o coringa de origem no cinto)
         D(JokerId.RoyalSword, 75, new Color32(0x9C, 0xB4, 0xFF, 0xFF), "♠♠",

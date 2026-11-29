@@ -46,6 +46,7 @@ MonoBehaviour:
   backgroundTint: 0.75
   backgroundBrightness: 1.25
   titleFont: {fileID: 11400000, guid: 2c1daaad5e5f6f240b5b40a960cb8b10, type: 2}
+  storyScript: {fileID: 11400000, guid: eda09369879551a4fa507bab92f70f23, type: 2}
   hatFrames:
   - frames:
     - {fileID: 1027537947684439345, guid: 39d07bd9e01265849be6e2ad8e75aa71, type: 3}
@@ -1317,15 +1318,15 @@ MonoBehaviour:
   touchHomingMultiplier: 2
   touchHomingConeDegrees: 45
   lowHandThreshold: 7
-  minPackSize: 2
-  maxPackSize: 4
+  minPackSize: 3
+  maxPackSize: 5
   specificSuitChance: 0.35
   clubsWeight: 1
   spadesWeight: 1
   heartsWeight: 1
   diamondsWeight: 1
-  powerSpawnInterval: {x: 2.8, y: 4.5}
-  maxPowersOnMap: 3
+  powerSpawnInterval: {x: 2.2, y: 3.6}
+  maxPowersOnMap: 4
   powerLifetime: {x: 10, y: 20}
   fusionWindow: 10
   allowMixedSuits: 1
@@ -1385,7 +1386,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 609a807d14fbad244a3c238ae9ca77f6, type: 3}
     - {fileID: 21300000, guid: 2fbe79af51b3cf24294c586d33820aff, type: 3}
     spriteScale: 1
-    maxHp: 12
+    maxHp: 16
     minNumber: 1
     maxNumber: 13
     rerollAtHalfHp: 0
@@ -1421,8 +1422,8 @@ MonoBehaviour:
     multiplyChance: 0.06
     bonusAttacks: []
     bonusAttackChance: 0.2
+    dashWindup: 0.25
     twoNumbers: 0
-    reRaiseChance: 0.2
     musicIntro: {fileID: 8300000, guid: 1d22966cebe55a749a055eb0d6d749f9, type: 3}
     musicLoop: {fileID: 8300000, guid: 01122cb83305b6a4889df7f127081693, type: 3}
     layoutIndex: 0
@@ -1482,8 +1483,8 @@ MonoBehaviour:
     multiplyChance: 0.07
     bonusAttacks: []
     bonusAttackChance: 0
+    dashWindup: 0.25
     twoNumbers: 0
-    reRaiseChance: 0.25
     musicIntro: {fileID: 8300000, guid: 1d22966cebe55a749a055eb0d6d749f9, type: 3}
     musicLoop: {fileID: 8300000, guid: 01122cb83305b6a4889df7f127081693, type: 3}
     layoutIndex: 2
@@ -1513,7 +1514,7 @@ MonoBehaviour:
     rerollAtHalfHp: 0
     rerollEverySeconds: 0
     moveSpeed: 6.2
-    idleTime: 1.9
+    idleTime: 1.6
     telegraphTime: 0.92
     enrage: 0.3
     comboChance: 0.2
@@ -1522,32 +1523,32 @@ MonoBehaviour:
     diceTrailColor: {r: 0.54901963, g: 0.65882355, b: 1, a: 1}
     dangerousDice: 0
     dieFaces:
+    - type: 2
+      count: 2
+      speed: 40
     - type: 0
       count: 3
       speed: 13.5
     - type: 2
       count: 1
-      speed: 33
+      speed: 44
     - type: 1
       count: 4
       speed: 21
+    - type: 2
+      count: 3
+      speed: 42
     - type: 3
       count: 2
       speed: 19
-    - type: 0
-      count: 4
-      speed: 14
-    - type: 2
-      count: 2
-      speed: 35
     multiplyChance: 0.09
     bonusAttacks:
     - type: 4
       count: 6
       speed: 8
     bonusAttackChance: 0.15
+    dashWindup: 0.13
     twoNumbers: 0
-    reRaiseChance: 0.3
     musicIntro: {fileID: 8300000, guid: 1d22966cebe55a749a055eb0d6d749f9, type: 3}
     musicLoop: {fileID: 8300000, guid: 01122cb83305b6a4889df7f127081693, type: 3}
     layoutIndex: 1
@@ -1571,13 +1572,13 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 3d6b09efc955e1246aa0c294ba1b7d04, type: 3}
     - {fileID: 21300000, guid: fdfa3300b008a5e4d92818c9da3b1a6b, type: 3}
     spriteScale: 1
-    maxHp: 8
+    maxHp: 10
     minNumber: 1
     maxNumber: 20
     rerollAtHalfHp: 0
     rerollEverySeconds: 0
     moveSpeed: 5
-    idleTime: 1.8
+    idleTime: 1.55
     telegraphTime: 0.9
     enrage: 0.3
     comboChance: 0.3
@@ -1610,8 +1611,8 @@ MonoBehaviour:
       count: 7
       speed: 8.5
     bonusAttackChance: 0.2
+    dashWindup: 0.25
     twoNumbers: 0
-    reRaiseChance: 0.35
     musicIntro: {fileID: 8300000, guid: 1d22966cebe55a749a055eb0d6d749f9, type: 3}
     musicLoop: {fileID: 8300000, guid: 01122cb83305b6a4889df7f127081693, type: 3}
     layoutIndex: 1
@@ -1677,8 +1678,8 @@ MonoBehaviour:
       count: 9
       speed: 9.5
     bonusAttackChance: 0.2
+    dashWindup: 0.25
     twoNumbers: 0
-    reRaiseChance: 0.5
     musicIntro: {fileID: 8300000, guid: 1a992ae45acb0394898bfded854fabe3, type: 3}
     musicLoop: {fileID: 8300000, guid: f0b9511cb0921c14a92ff358fc891f43, type: 3}
     layoutIndex: 2
@@ -1739,8 +1740,8 @@ MonoBehaviour:
     multiplyChance: 0.2
     bonusAttacks: []
     bonusAttackChance: 0.2
+    dashWindup: 0.25
     twoNumbers: 1
-    reRaiseChance: 0.65
     musicIntro: {fileID: 0}
     musicLoop: {fileID: 0}
     layoutIndex: 1
@@ -1797,8 +1798,8 @@ MonoBehaviour:
     multiplyChance: 0
     bonusAttacks: []
     bonusAttackChance: 0.2
+    dashWindup: 0.25
     twoNumbers: 0
-    reRaiseChance: 0.3
     musicIntro: {fileID: 0}
     musicLoop: {fileID: 0}
     layoutIndex: 0

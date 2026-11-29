@@ -70,12 +70,12 @@ public class BossData
     [SerializeField] private BossAttack[] bonusAttacks = new BossAttack[0];
     [Tooltip("Chance de trocar o ataque da face por um dos ataques extras (0 = nunca).")]
     [SerializeField, Range(0f, 1f)] private float bonusAttackChance = 0.2f;
+    [Tooltip("Tempo de preparo (recuo) antes de cada investida. Menor = investida mais repentina. Padrão 0,25.")]
+    [SerializeField, Range(0.05f, 0.5f)] private float dashWindup = 0.25f;
 
     [Header("Regras especiais")]
     [Tooltip("Dois números secretos (Ás): acertar o 1º trava ele; o crítico de verdade é acertar os dois em sequência.")]
     [SerializeField] private bool twoNumbers;
-    [Tooltip("Chance de o chefe responder ao RAISE do jogador com um RE-RAISE (aposta dobrada).")]
-    [SerializeField, Range(0f, 1f)] private float reRaiseChance = 0.3f;
 
     [Header("Música (intro toca 1x e emenda no loop)")]
     [SerializeField] private AudioClip musicIntro;
@@ -126,8 +126,12 @@ public class BossData
     public BossData Stage(int layout, Color bg, Color platform) { layoutIndex = layout; backgroundColor = bg; platformColor = platform; return this; }
     public BossData Music(AudioClip intro, AudioClip loop) { musicIntro = intro; musicLoop = loop; return this; }
     public BossData Bonus(float chance, params BossAttack[] attacks) { bonusAttackChance = chance; bonusAttacks = attacks; return this; }
-    public BossData ReRaise(float chance) { reRaiseChance = chance; return this; }
     public BossData Multiply(float chance) { multiplyChance = chance; return this; }
+    public BossData Windup(float seconds) { dashWindup = seconds; return this; }
+    public float DashWindup => dashWindup;
+    // Só o Editor (menu Balance) usa.
+    public void EditorSetHp(int hp) => maxHp = hp;
+    public void EditorSetPace(float idle, float move) { idleTime = idle; moveSpeed = move; }
     public Sprite Sprite => sprite;
     public bool HasSuits => suitSprites != null && suitSprites.Length == 4 && suitSprites[0] != null;
 
@@ -176,25 +180,22 @@ public class BossData
     }
     public float MultiplyChance => multiplyChance;
     public bool TwoNumbers => twoNumbers;
-    public float ReRaiseChance => reRaiseChance;
     public float BonusAttackChance => bonusAttackChance;
     public bool HasBonusAttacks => bonusAttacks != null && bonusAttacks.Length > 0;
     public BossAttack RandomBonusAttack() => HasBonusAttacks ? bonusAttacks[UnityEngine.Random.Range(0, bonusAttacks.Length)] : null;
 
     // Usado nos valores padrão / no menu de setup do Editor.
-    public BossData Special(bool twoNumbers, float reRaise, params BossAttack[] bonus)
+    public BossData Special(bool twoNumbers, params BossAttack[] bonus)
     {
         this.twoNumbers = twoNumbers;
-        reRaiseChance = reRaise;
         bonusAttacks = bonus;
         return this;
     }
 
     // Só o Editor (menu de setup) usa: põe sprite e ataques extras em chefes que já existiam no asset.
     public void EditorSetSprite(Sprite s) => sprite = s;
-    public void EditorSetBonus(float reRaise, params BossAttack[] bonus)
+    public void EditorSetBonus(params BossAttack[] bonus)
     {
-        reRaiseChance = reRaise;
         if (bonusAttacks == null || bonusAttacks.Length == 0) bonusAttacks = bonus;
     }
     public int LayoutIndex => layoutIndex;

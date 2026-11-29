@@ -29,6 +29,9 @@ public class GameConfig : ScriptableObject
     [Tooltip("Fonte do título do jogo e dos nomes dos chefes (menu Draw the Odds/Import Alagard Font cria e preenche).")]
     [SerializeField] private TMPro.TMP_FontAsset titleFont;
 
+    [Tooltip("Diálogos editáveis da história (menu Draw the Odds/Story/Export Dialogs To Asset cria). Vazio = textos do código.")]
+    [SerializeField] private StoryScript storyScript;
+
     [Header("Guarda-roupa (menu Draw the Odds/Setup Wardrobe preenche)")]
     [Tooltip("Quadros de cada chapéu, na ordem de Wardrobe.Hats (0 = palha = adventurer.aseprite). Índice = número do quadro.")]
     [SerializeField] private HatFrames[] hatFrames = new HatFrames[0];
@@ -60,8 +63,8 @@ public class GameConfig : ScriptableObject
 
     [Header("Pickups de carta")]
     [SerializeField] private int lowHandThreshold = 7;     // abaixo/igual disto surgem pacotes de carta
-    [SerializeField] private int minPackSize = 2;
-    [SerializeField] private int maxPackSize = 4;
+    [SerializeField] private int minPackSize = 3;
+    [SerializeField] private int maxPackSize = 5;
     [SerializeField, Range(0f, 1f)] private float specificSuitChance = 0.35f;
 
     [Header("Chance de cada naipe (peso relativo; maior = mais comum)")]
@@ -71,8 +74,8 @@ public class GameConfig : ScriptableObject
     [SerializeField, Min(0f)] private float diamondsWeight = 0.3f;
 
     [Header("Poderes (fusão)")]
-    [SerializeField] private Vector2 powerSpawnInterval = new Vector2(2.8f, 4.5f);
-    [SerializeField] private int maxPowersOnMap = 3;
+    [SerializeField] private Vector2 powerSpawnInterval = new Vector2(2.2f, 3.6f);
+    [SerializeField] private int maxPowersOnMap = 4;
     [Tooltip("Quanto tempo (s) um orbe fica no mapa antes de sumir: sorteado entre x e y. Pisca no fim.")]
     [SerializeField] private Vector2 powerLifetime = new Vector2(10f, 20f);
     [SerializeField] private float fusionWindow = 10f;     // segundos reais para escolher (tempo parado)
@@ -124,7 +127,7 @@ public class GameConfig : ScriptableObject
     [SerializeField] private BossData secretBoss = new BossData("ACE", 36, 13, 1.25f, 0.85f, false, 0f, 1,
         new Color32(0x06, 0x1A, 0x14, 0xFF), new Color32(0x0F, 0x6B, 0x4E, 0xFF), 0.2f, 0.5f,
         A(Volley, 5, 16f), A(Roulette, 9, 9f), A(Marked, 4, 1f), A(Rain, 6, 24f), A(Jokers, 3, 21f), A(Dash, 3, 37f))
-        .Combo(0.45f).Dice(1.15f, new Color32(0x4C, 0xFF, 0x9A, 0xFF), true).Special(true, 0.65f);
+        .Combo(0.45f).Dice(1.15f, new Color32(0x4C, 0xFF, 0x9A, 0xFF), true).Special(true);
 
     [Header("Tutorial (miniboss Coringa)")]
     [SerializeField] private BossData tutorialBoss = new BossData("JOKER", 16, 8, 3.2f, 1.5f, false, 0f, 0,
@@ -219,6 +222,7 @@ public class GameConfig : ScriptableObject
 
     public Sprite CardBack => cardBack;
     public TMPro.TMP_FontAsset TitleFont => titleFont;
+    public StoryScript StoryScript => storyScript;
     public Sprite Square => square;
     public Sprite Felt => felt;
     public Sprite Background => backgrounds != null && backgrounds.Length > 0

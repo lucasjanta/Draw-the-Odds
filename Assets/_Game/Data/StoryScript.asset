@@ -1,0 +1,591 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49b0b6a75feb814488b4ece3af6b072f, type: 3}
+  m_Name: StoryScript
+  m_EditorClassIdentifier: Assembly-CSharp::StoryScript
+  scenes:
+  - id: intro
+    lines:
+    - speaker: 
+      english: 'In the Kingdom of Cards, the Royal Family decides everything
+
+        with
+        a card game they <color=#FFD447>never lose</color>.'
+      portuguese: "No Reino de Baralho, a Fam\xEDlia Real decide tudo\nnum jogo de
+        cartas que eles <color=#FFD447>nunca perdem</color>."
+      spanish: 'En el Reino de los Naipes, la Familia Real lo decide todo
+
+        con
+        un juego de cartas que <color=#FFD447>nunca pierde</color>.'
+      french: "Au Royaume des Cartes, la Famille Royale d\xE9cide de tout\npar un
+        jeu de cartes qu'elle <color=#FFD447>ne perd jamais</color>."
+      german: "Im Kartenk\xF6nigreich entscheidet die K\xF6nigsfamilie alles\nmit
+        einem Kartenspiel, das sie <color=#FFD447>nie verliert</color>."
+      italian: 'Nel Regno delle Carte, la Famiglia Reale decide tutto
+
+        con
+        un gioco di carte che <color=#FFD447>non perde mai</color>.'
+    - speaker: 
+      english: 'Taxes, harvests, who goes to the gallows...
+
+        all settled
+        at the royal table.'
+      portuguese: 'Impostos, colheitas, quem vai pra forca...
+
+        tudo resolvido
+        na mesa real.'
+      spanish: "Impuestos, cosechas, qui\xE9n va a la horca...\ntodo se decide en
+        la mesa real."
+      french: "Imp\xF4ts, r\xE9coltes, qui finit \xE0 la potence...\ntout se joue
+        \xE0 la table royale."
+      german: "Steuern, Ernten, wer an den Galgen kommt...\nalles wird am k\xF6niglichen
+        Tisch entschieden."
+      italian: 'Tasse, raccolti, chi finisce sulla forca...
+
+        tutto si decide
+        al tavolo reale.'
+    - speaker: 
+      english: 'They call it luck. You, a humble <color=#3CC86E>Seven of Clubs</color>,
+
+        know
+        better: it''s a <color=#FF6A2E>BLUFF</color>.'
+      portuguese: "Eles chamam de sorte. Voc\xEA, um humilde <color=#3CC86E>Sete
+        de Paus</color>,\nsabe a verdade: \xE9 <color=#FF6A2E>BLEFE</color>."
+      spanish: "Lo llaman suerte. T\xFA, un humilde <color=#3CC86E>Siete de Tr\xE9boles</color>,\nsabes
+        la verdad: es un <color=#FF6A2E>FAROL</color>."
+      french: "Ils appellent \xE7a la chance. Toi, humble <color=#3CC86E>Sept de
+        Tr\xE8fle</color>,\ntu sais la v\xE9rit\xE9 : c'est du <color=#FF6A2E>BLUFF</color>."
+      german: "Sie nennen es Gl\xFCck. Du, eine einfache <color=#3CC86E>Kreuz-Sieben</color>,\nwei\xDFt
+        es besser: Es ist ein <color=#FF6A2E>BLUFF</color>."
+      italian: "La chiamano fortuna. Tu, un umile <color=#3CC86E>Sette di Fiori</color>,\nsai
+        la verit\xE0: \xE8 un <color=#FF6A2E>BLUFF</color>."
+    - speaker: 
+      english: 'Every royal hides a <color=#FFD447>secret number</color>.
+
+        Find
+        it, call their bluff, and climb to the throne.'
+      portuguese: "Cada nobre esconde um <color=#FFD447>n\xFAmero secreto</color>.\nDescubra,
+        pegue o blefe e suba at\xE9 o trono."
+      spanish: "Cada noble esconde un <color=#FFD447>n\xFAmero secreto</color>.\nDesc\xFAbrelo,
+        destapa su farol y sube hasta el trono."
+      french: "Chaque noble cache un <color=#FFD447>nombre secret</color>.\nTrouve-le,
+        d\xE9masque son bluff et grimpe jusqu'au tr\xF4ne."
+      german: 'Jeder Adlige versteckt eine <color=#FFD447>geheime Zahl</color>.
+
+        Finde
+        sie, entlarve den Bluff und erklimm den Thron.'
+      italian: 'Ogni nobile nasconde un <color=#FFD447>numero segreto</color>.
+
+        Trovalo,
+        smaschera il bluff e sali fino al trono.'
+  - id: tutorial_intro
+    lines:
+    - speaker: joker
+      english: 'Psst! Over here, villager. I''m the court jester...
+
+        I hear
+        every secret in this palace.'
+      portuguese: "Psiu! Aqui, alde\xE3o. Eu sou o bobo da corte...\nescuto todos
+        os segredos deste pal\xE1cio."
+      spanish: "\xA1Psst! Aqu\xED, aldeano. Soy el buf\xF3n de la corte...\noigo
+        todos los secretos de este palacio."
+      french: 'Psst ! Par ici, villageois. Je suis le bouffon de la cour...
+
+        j''entends
+        tous les secrets de ce palais.'
+      german: "Psst! Hier dr\xFCben, Dorfbewohner. Ich bin der Hofnarr...\nich h\xF6re
+        jedes Geheimnis in diesem Palast."
+      italian: 'Psst! Di qua, popolano. Sono il giullare di corte...
+
+        sento
+        ogni segreto di questo palazzo.'
+    - speaker: joker
+      english: 'Want to beat the royals? First, beat me.
+
+        Consider it...
+        training.'
+      portuguese: 'Quer derrotar a realeza? Primeiro, me derrote.
+
+        Considere
+        um... treino.'
+      spanish: "\xBFQuieres vencer a la realeza? Primero, v\xE9ncome a m\xED.\nConsid\xE9ralo...
+        entrenamiento."
+      french: "Tu veux battre les nobles ? D'abord, bats-moi.\nDisons que c'est...
+        un entra\xEEnement."
+      german: 'Du willst die Royals schlagen? Schlag erst mich.
+
+        Betrachte
+        es als... Training.'
+      italian: 'Vuoi battere i reali? Prima batti me.
+
+        Consideralo... un
+        allenamento.'
+  - id: tutorial_outro
+    lines:
+    - speaker: joker
+      english: 'Not bad! The Jack is waiting upstairs.
+
+        Remember: royals
+        lie with a <color=#FFD447>poker face</color>.'
+      portuguese: "Nada mal! O Valete te espera l\xE1 em cima.\nLembre: a realeza
+        mente com <color=#FFD447>cara de paisagem</color>."
+      spanish: "\xA1Nada mal! La J te espera arriba.\nRecuerda: la realeza miente
+        con <color=#FFD447>cara de p\xF3ker</color>."
+      french: 'Pas mal ! Le Valet t''attend en haut.
+
+        Souviens-toi : les
+        nobles mentent avec un <color=#FFD447>visage de marbre</color>.'
+      german: "Nicht schlecht! Der Bube wartet oben.\nDenk dran: Royals l\xFCgen
+        mit <color=#FFD447>Pokerface</color>."
+      italian: 'Niente male! Il Fante ti aspetta di sopra.
+
+        Ricorda: i reali
+        mentono con la <color=#FFD447>faccia da poker</color>.'
+  - id: ending
+    lines:
+    - speaker: joker
+      english: 'The King has folded. Cards on the table, villager:
+
+        the kingdom
+        is yours.'
+      portuguese: "O Rei saiu da mesa. Cartas na mesa, alde\xE3o:\no reino \xE9 seu."
+      spanish: 'El Rey se retira. Cartas sobre la mesa, aldeano:
+
+        el reino
+        es tuyo.'
+      french: "Le Roi se couche. Cartes sur table, villageois :\nle royaume est \xE0
+        toi."
+      german: "Der K\xF6nig steigt aus. Karten auf den Tisch, Dorfbewohner:\nDas
+        K\xF6nigreich geh\xF6rt dir."
+      italian: "Il Re passa. Carte in tavola, popolano:\nil regno \xE8 tuo."
+    - speaker: joker
+      english: But tell me... who dealt the King his cards?
+      portuguese: Mas me diga... quem deu as cartas para o Rei?
+      spanish: "Pero dime... \xBFqui\xE9n le reparti\xF3 las cartas al Rey?"
+      french: "Mais dis-moi... qui a distribu\xE9 ses cartes au Roi ?"
+      german: "Aber sag mal... wer hat dem K\xF6nig seine Karten gegeben?"
+      italian: Ma dimmi... chi ha dato le carte al Re?
+    - speaker: 
+      english: Somewhere beneath the throne, an <color=#FFD447>Ace</color> waits
+        up a sleeve...
+      portuguese: "Em algum lugar sob o trono, um <color=#FFD447>\xC1s</color> espera
+        na manga..."
+      spanish: "En alg\xFAn lugar bajo el trono, un <color=#FFD447>As</color> espera
+        en la manga..."
+      french: "Quelque part sous le tr\xF4ne, un <color=#FFD447>As</color> attend
+        dans une manche..."
+      german: "Irgendwo unter dem Thron wartet ein <color=#FFD447>Ass</color> im
+        \xC4rmel..."
+      italian: Da qualche parte sotto il trono, un <color=#FFD447>Asso</color> aspetta
+        nella manica...
+  - id: ace_hint
+    lines:
+    - speaker: joker
+      english: 'Psst... the tavern talks. Find all 3 <color=#FFD447>rumors about
+        the King</color>
+
+        and the real dealer will have to show his face.'
+      portuguese: 'Psiu... a taverna fala. Descubra os 3 <color=#FFD447>boatos do
+        Rei</color>
+
+        e o verdadeiro dono da mesa vai ter que aparecer.'
+      spanish: "Psst... la taberna habla. Descubre los 3 <color=#FFD447>rumores del
+        Rey</color>\ny el verdadero crupier tendr\xE1 que dar la cara."
+      french: 'Psst... la taverne parle. Trouve les 3 <color=#FFD447>rumeurs sur
+        le Roi</color>
+
+        et le vrai donneur devra se montrer.'
+      german: "Psst... die Taverne redet. Finde alle 3 <color=#FFD447>Ger\xFCchte
+        \xFCber den K\xF6nig</color>\nund der wahre Geber muss sich zeigen."
+      italian: "Psst... la taverna parla. Trova le 3 <color=#FFD447>voci sul Re</color>\ne
+        il vero mazziere dovr\xE0 mostrarsi."
+  - id: ace_reveal
+    lines:
+    - speaker: 
+      english: 'The King''s crown rolls across the floor...
+
+        and a card slides
+        out of his sleeve.'
+      portuguese: "A coroa do Rei rola pelo ch\xE3o...\ne uma carta escorrega da
+        manga dele."
+      spanish: 'La corona del Rey rueda por el suelo...
+
+        y una carta se desliza
+        de su manga.'
+      french: 'La couronne du Roi roule sur le sol...
+
+        et une carte glisse
+        de sa manche.'
+      german: "Die Krone des K\xF6nigs rollt \xFCber den Boden...\nund eine Karte
+        rutscht aus seinem \xC4rmel."
+      italian: 'La corona del Re rotola sul pavimento...
+
+        e una carta scivola
+        dalla sua manica.'
+    - speaker: ace
+      english: 'The King? Just a card in my hand.
+
+        I am the <color=#4CFF9A>Ace
+        up the Sleeve</color>. I dealt every game.'
+      portuguese: "O Rei? S\xF3 uma carta na minha m\xE3o.\nEu sou o <color=#4CFF9A>\xC1s
+        na Manga</color>. Eu dei as cartas de todo jogo."
+      spanish: "\xBFEl Rey? Solo una carta en mi mano.\nSoy el <color=#4CFF9A>As
+        en la Manga</color>. Repart\xED cada partida."
+      french: "Le Roi ? Juste une carte dans ma main.\nJe suis l'<color=#4CFF9A>As
+        dans la Manche</color>. J'ai distribu\xE9 chaque partie."
+      german: "Der K\xF6nig? Nur eine Karte in meiner Hand.\nIch bin das <color=#4CFF9A>Ass
+        im \xC4rmel</color>. Ich habe jedes Spiel gegeben."
+      italian: 'Il Re? Solo una carta nella mia mano.
+
+        Sono l''<color=#4CFF9A>Asso
+        nella Manica</color>. Ho distribuito ogni partita.'
+    - speaker: ace
+      english: 'I hide <color=#FFD447>TWO numbers</color>. Find the first, then the
+        second...
+
+        if your luck lasts that long.'
+      portuguese: "Eu escondo <color=#FFD447>DOIS n\xFAmeros</color>. Ache o primeiro,
+        depois o segundo...\nse a sua sorte durar at\xE9 l\xE1."
+      spanish: "Escondo <color=#FFD447>DOS n\xFAmeros</color>. Encuentra el primero,
+        luego el segundo...\nsi tu suerte dura tanto."
+      french: "Je cache <color=#FFD447>DEUX nombres</color>. Trouve le premier, puis
+        le second...\nsi ta chance tient jusque-l\xE0."
+      german: "Ich verstecke <color=#FFD447>ZWEI Zahlen</color>. Finde die erste,
+        dann die zweite...\nwenn dein Gl\xFCck so lange h\xE4lt."
+      italian: 'Nascondo <color=#FFD447>DUE numeri</color>. Trova il primo, poi il
+        secondo...
+
+        se la tua fortuna dura tanto.'
+  - id: ace_defeat
+    lines:
+    - speaker: ace
+      english: 'Both numbers... called. Fine, villager.
+
+        The table is yours.
+        What will you do with it?'
+      portuguese: "Os dois n\xFAmeros... descobertos. Tudo bem, alde\xE3o.\nA mesa
+        \xE9 sua. O que voc\xEA vai fazer com ela?"
+      spanish: "Los dos n\xFAmeros... descubiertos. Est\xE1 bien, aldeano.\nLa mesa
+        es tuya. \xBFQu\xE9 har\xE1s con ella?"
+      french: "Les deux nombres... d\xE9masqu\xE9s. Soit, villageois.\nLa table est
+        \xE0 toi. Qu'en feras-tu ?"
+      german: "Beide Zahlen... aufgedeckt. Na gut, Dorfbewohner.\nDer Tisch geh\xF6rt
+        dir. Was machst du damit?"
+      italian: "Entrambi i numeri... scoperti. Va bene, popolano.\nIl tavolo \xE8
+        tuo. Che cosa ne farai?"
+  - id: ending_throne
+    lines:
+    - speaker: 
+      english: 'You sit on the throne. The deck feels warm in your hands.
+
+        The
+        kingdom keeps dealing... and now <color=#FFD447>you</color> are the house.'
+      portuguese: "Voc\xEA senta no trono. O baralho parece quente nas suas m\xE3os.\nO
+        reino continua dando cartas... e agora a casa \xE9 <color=#FFD447>voc\xEA</color>."
+      spanish: "Te sientas en el trono. La baraja se siente c\xE1lida en tus manos.\nEl
+        reino sigue repartiendo... y ahora la casa eres <color=#FFD447>t\xFA</color>."
+      french: "Tu t'assois sur le tr\xF4ne. Le paquet est chaud dans tes mains.\nLe
+        royaume continue de distribuer... et la maison, c'est <color=#FFD447>toi</color>."
+      german: "Du setzt dich auf den Thron. Das Deck f\xFChlt sich warm an.\nDas
+        K\xF6nigreich gibt weiter... und jetzt bist <color=#FFD447>du</color> die
+        Bank."
+      italian: "Ti siedi sul trono. Il mazzo \xE8 caldo tra le tue mani.\nIl regno
+        continua a distribuire... e ora il banco sei <color=#FFD447>tu</color>."
+    - speaker: joker
+      english: Long live the new King! ...I'll be watching your sleeves.
+      portuguese: Vida longa ao novo Rei! ...Vou ficar de olho nas suas mangas.
+      spanish: "\xA1Larga vida al nuevo Rey! ...Vigilar\xE9 tus mangas."
+      french: Longue vie au nouveau Roi ! ...Je surveillerai tes manches.
+      german: "Lang lebe der neue K\xF6nig! ...Ich behalte deine \xC4rmel im Auge."
+      italian: "Lunga vita al nuovo Re! ...Terr\xF2 d'occhio le tue maniche."
+  - id: ending_free
+    lines:
+    - speaker: 
+      english: 'You tear the deck in half. Cards rain over the square.
+
+        No
+        more secret numbers. No more house.'
+      portuguese: "Voc\xEA rasga o baralho ao meio. Cartas chovem sobre a pra\xE7a.\nChega
+        de n\xFAmeros secretos. Chega de casa."
+      spanish: "Rompes la baraja por la mitad. Llueven cartas sobre la plaza.\nSe
+        acabaron los n\xFAmeros secretos. Se acab\xF3 la casa."
+      french: "Tu d\xE9chires le paquet en deux. Les cartes pleuvent sur la place.\nFini
+        les nombres secrets. Finie la maison."
+      german: "Du zerrei\xDFt das Deck. Karten regnen \xFCber den Platz.\nKeine geheimen
+        Zahlen mehr. Keine Bank mehr."
+      italian: "Strappi il mazzo a met\xE0. Le carte piovono sulla piazza.\nBasta
+        numeri segreti. Basta banco."
+    - speaker: joker
+      english: 'A kingdom with no cards... I''ll need a new job.
+
+        Tavern
+        juggler, maybe?'
+      portuguese: 'Um reino sem cartas... vou precisar de um emprego novo.
+
+        Malabarista
+        de taverna, talvez?'
+      spanish: "Un reino sin cartas... necesitar\xE9 otro trabajo.\n\xBFMalabarista
+        de taberna, quiz\xE1s?"
+      french: "Un royaume sans cartes... il me faudra un nouveau m\xE9tier.\nJongleur
+        de taverne, peut-\xEAtre ?"
+      german: "Ein K\xF6nigreich ohne Karten... ich brauche einen neuen Job.\nTavernen-Jongleur
+        vielleicht?"
+      italian: "Un regno senza carte... mi servir\xE0 un nuovo lavoro.\nGiocoliere
+        da taverna, forse?"
+  - id: boss0_intro
+    lines:
+    - speaker: jack
+      english: 'A peasant at the royal table?
+
+        Your <color=#FFD447>taxes</color>
+        are due, villager.'
+      portuguese: "Um plebeu na mesa real?\nSeus <color=#FFD447>impostos</color>
+        est\xE3o atrasados, alde\xE3o."
+      spanish: "\xBFUn plebeyo en la mesa real?\nTus <color=#FFD447>impuestos</color>
+        est\xE1n vencidos, aldeano."
+      french: "Un manant \xE0 la table royale ?\nTes <color=#FFD447>imp\xF4ts</color>
+        sont en retard, villageois."
+      german: "Ein Bauer am k\xF6niglichen Tisch?\nDeine <color=#FFD447>Steuern</color>
+        sind f\xE4llig, Dorfbewohner."
+      italian: 'Un plebeo al tavolo reale?
+
+        Le tue <color=#FFD447>tasse</color>
+        sono scadute, popolano.'
+    - speaker: joker
+      english: "The Jack plays it straight: his number never changes on its own.\nFollow
+        the <color=#FF8A3D>\u25B2</color> <color=#5A9BFF>\u25BC</color> hints!"
+      portuguese: "O Valete joga limpo: o n\xFAmero dele n\xE3o muda sozinho.\nSiga
+        as pistas <color=#FF8A3D>\u25B2</color> <color=#5A9BFF>\u25BC</color>!"
+      spanish: "La J juega limpio: su n\xFAmero no cambia solo.\n\xA1Sigue las pistas
+        <color=#FF8A3D>\u25B2</color> <color=#5A9BFF>\u25BC</color>!"
+      french: "Le Valet joue franc-jeu : son nombre ne change pas tout seul.\nSuis
+        les indices <color=#FF8A3D>\u25B2</color> <color=#5A9BFF>\u25BC</color> !"
+      german: "Der Bube spielt ehrlich: Seine Zahl \xE4ndert sich nicht von selbst.\nFolge
+        den Hinweisen <color=#FF8A3D>\u25B2</color> <color=#5A9BFF>\u25BC</color>!"
+      italian: "Il Fante gioca pulito: il suo numero non cambia da solo.\nSegui gli
+        indizi <color=#FF8A3D>\u25B2</color> <color=#5A9BFF>\u25BC</color>!"
+  - id: boss1_intro
+    lines:
+    - speaker: queen
+      english: 'Darling, everything I say is true...
+
+        until it isn''t.'
+      portuguese: "Querido, tudo o que eu digo \xE9 verdade...\nat\xE9 deixar de
+        ser."
+      spanish: 'Querido, todo lo que digo es verdad...
+
+        hasta que deja de
+        serlo.'
+      french: "Mon cher, tout ce que je dis est vrai...\njusqu'\xE0 ce que \xE7a
+        ne le soit plus."
+      german: 'Mein Lieber, alles, was ich sage, ist wahr...
+
+        bis es das
+        nicht mehr ist.'
+      italian: "Caro, tutto ci\xF2 che dico \xE8 vero...\nfinch\xE9 non lo \xE8 pi\xF9."
+    - speaker: joker
+      english: 'Careful: each time she falls, she changes her <color=#FF6A2E>suit</color>.
+
+        Four
+        suits, <color=#FFD447>four lives</color>.'
+      portuguese: 'Cuidado: cada vez que ela cai, troca de <color=#FF6A2E>naipe</color>.
+
+        Quatro
+        naipes, <color=#FFD447>quatro vidas</color>.'
+      spanish: 'Cuidado: cada vez que cae, cambia de <color=#FF6A2E>palo</color>.
+
+        Cuatro
+        palos, <color=#FFD447>cuatro vidas</color>.'
+      french: "Attention : \xE0 chaque chute, elle change de <color=#FF6A2E>couleur</color>.\nQuatre
+        couleurs, <color=#FFD447>quatre vies</color>."
+      german: "Vorsicht: Jedes Mal, wenn sie f\xE4llt, wechselt sie die <color=#FF6A2E>Farbe</color>.\nVier
+        Farben, <color=#FFD447>vier Leben</color>."
+      italian: 'Attento: ogni volta che cade, cambia <color=#FF6A2E>seme</color>.
+
+        Quattro
+        semi, <color=#FFD447>quattro vite</color>.'
+  - id: boss2_intro
+    lines:
+    - speaker: king
+      english: 'By royal decree, the truth is whatever I say.
+
+        And I change
+        my mind <color=#FFD447>every 25 seconds</color>.'
+      portuguese: "Por decreto real, a verdade \xE9 o que eu disser.\nE eu mudo de
+        ideia <color=#FFD447>a cada 25 segundos</color>."
+      spanish: "Por decreto real, la verdad es lo que yo diga.\nY cambio de opini\xF3n
+        <color=#FFD447>cada 25 segundos</color>."
+      french: "Par d\xE9cret royal, la v\xE9rit\xE9 est ce que je dis.\nEt je change
+        d'avis <color=#FFD447>toutes les 25 secondes</color>."
+      german: "Per k\xF6niglichem Erlass ist die Wahrheit, was ich sage.\nUnd ich
+        \xE4ndere meine Meinung <color=#FFD447>alle 25 Sekunden</color>."
+      italian: "Per decreto reale, la verit\xE0 \xE8 ci\xF2 che dico io.\nE cambio
+        idea <color=#FFD447>ogni 25 secondi</color>."
+    - speaker: joker
+      english: "He rolls a <color=#FFD447>suit</color> with every die: \u2663 more,
+        \u2660 faster,\n\u2665 he heals, \u2666 chips rain. Strike fast, villager!"
+      portuguese: "Ele sorteia um <color=#FFD447>naipe</color> junto com o dado:
+        \u2663 mais, \u2660 r\xE1pido,\n\u2665 ele se cura, \u2666 chove ficha. Seja
+        r\xE1pido, alde\xE3o!"
+      spanish: "Sortea un <color=#FFD447>palo</color> con cada dado: \u2663 m\xE1s,
+        \u2660 r\xE1pido,\n\u2665 se cura, \u2666 llueven fichas. \xA1Golpea r\xE1pido,
+        aldeano!"
+      french: "Il tire une <color=#FFD447>couleur</color> \xE0 chaque d\xE9 : \u2663
+        plus, \u2660 rapide,\n\u2665 il se soigne, \u2666 pluie de jetons. Frappe
+        vite !"
+      german: "Er w\xFCrfelt mit jedem Wurf eine <color=#FFD447>Farbe</color>: \u2663
+        mehr, \u2660 schneller,\n\u2665 er heilt sich, \u2666 Chip-Regen. Schlag
+        schnell zu!"
+      italian: "Estrae un <color=#FFD447>seme</color> a ogni dado: \u2663 di pi\xF9,
+        \u2660 veloce,\n\u2665 si cura, \u2666 pioggia di fiche. Colpisci in fretta!"
+  - id: boss0_defeat
+    lines:
+    - speaker: jack
+      english: 'Fine... keep your coins.
+
+        The Queen won''t be so generous.'
+      portuguese: "T\xE1 bom... fique com suas moedas.\nA Dama n\xE3o vai ser t\xE3o
+        generosa."
+      spanish: "Est\xE1 bien... qu\xE9date tus monedas.\nLa Reina no ser\xE1 tan
+        generosa."
+      french: "Soit... garde tes pi\xE8ces.\nLa Dame ne sera pas aussi g\xE9n\xE9reuse."
+      german: "Schon gut... behalte deine M\xFCnzen.\nDie Dame wird nicht so gro\xDFz\xFCgig
+        sein."
+      italian: "Va bene... tieniti le monete.\nLa Regina non sar\xE0 cos\xEC generosa."
+  - id: boss1_defeat
+    lines:
+    - speaker: queen
+      english: You... read me? Nobody reads me!
+      portuguese: "Voc\xEA... me leu? Ningu\xE9m me l\xEA!"
+      spanish: "\xBFT\xFA... me le\xEDste? \xA1Nadie me lee!"
+      french: "Tu... m'as perc\xE9e \xE0 jour ? Personne ne me perce \xE0 jour !"
+      german: Du... hast mich durchschaut? Niemand durchschaut mich!
+      italian: Tu... mi hai letta? Nessuno mi legge!
+  - id: boss2_defeat
+    lines:
+    - speaker: king
+      english: Impossible... <color=#FFD447>the house always wins!</color>
+      portuguese: "Imposs\xEDvel... <color=#FFD447>a casa sempre ganha!</color>"
+      spanish: "Imposible... <color=#FFD447>\xA1la casa siempre gana!</color>"
+      french: Impossible... <color=#FFD447>la maison gagne toujours !</color>
+      german: "Unm\xF6glich... <color=#FFD447>die Bank gewinnt immer!</color>"
+      italian: Impossibile... <color=#FFD447>il banco vince sempre!</color>
+  - id: twins_intro
+    lines:
+    - speaker: jack_2
+      english: 'You beat our little brother?
+
+        Then you''ll have to beat <color=#FFD447>both
+        of us</color>.'
+      portuguese: "Voc\xEA venceu nosso irm\xE3o ca\xE7ula?\nEnt\xE3o vai ter que
+        vencer <color=#FFD447>n\xF3s dois</color>."
+      spanish: "\xBFVenciste a nuestro hermano peque\xF1o?\nEntonces tendr\xE1s que
+        vencernos <color=#FFD447>a los dos</color>."
+      french: "Tu as battu notre petit fr\xE8re ?\nAlors il faudra nous battre <color=#FFD447>tous
+        les deux</color>."
+      german: 'Du hast unseren kleinen Bruder besiegt?
+
+        Dann musst du <color=#FFD447>uns
+        beide</color> schlagen.'
+      italian: 'Hai battuto il nostro fratellino?
+
+        Allora dovrai battere
+        <color=#FFD447>tutti e due</color>.'
+    - speaker: jack_3
+      english: Two numbers, two cards, twice the taxes!
+      portuguese: "Dois n\xFAmeros, duas cartas, imposto em dobro!"
+      spanish: "\xA1Dos n\xFAmeros, dos cartas, el doble de impuestos!"
+      french: "Deux nombres, deux cartes, double imp\xF4t !"
+      german: Zwei Zahlen, zwei Karten, doppelte Steuern!
+      italian: Due numeri, due carte, tasse doppie!
+    - speaker: joker
+      english: 'Each twin hides <color=#FFD447>his own number</color>. Aim at one
+        at a time!
+
+        If one falls, the other gets <color=#FF6A2E>angry</color>.'
+      portuguese: "Cada g\xEAmeo esconde <color=#FFD447>o pr\xF3prio n\xFAmero</color>.
+        Mire em um de cada vez!\nSe um cair, o outro fica <color=#FF6A2E>furioso</color>."
+      spanish: "Cada gemelo esconde <color=#FFD447>su propio n\xFAmero</color>. \xA1Apunta
+        a uno a la vez!\nSi uno cae, el otro se <color=#FF6A2E>enfurece</color>."
+      french: 'Chaque jumeau cache <color=#FFD447>son propre nombre</color>. Vise-les
+        un par un !
+
+        Si l''un tombe, l''autre devient <color=#FF6A2E>furieux</color>.'
+      german: "Jeder Zwilling hat <color=#FFD447>seine eigene Zahl</color>. Ziel
+        auf einen nach dem anderen!\nF\xE4llt einer, wird der andere <color=#FF6A2E>w\xFCtend</color>."
+      italian: 'Ogni gemello nasconde <color=#FFD447>il suo numero</color>. Mira
+        uno alla volta!
+
+        Se uno cade, l''altro si <color=#FF6A2E>infuria</color>.'
+  - id: twins_defeat
+    lines:
+    - speaker: jack_2
+      english: Our big brother will hear about this...
+      portuguese: "Nosso irm\xE3o mais velho vai ficar sabendo disso..."
+      spanish: "Nuestro hermano mayor se enterar\xE1 de esto..."
+      french: "Notre grand fr\xE8re va en entendre parler..."
+      german: "Unser gro\xDFer Bruder wird davon h\xF6ren..."
+      italian: "Nostro fratello maggiore lo verr\xE0 a sapere..."
+  - id: elder_intro
+    lines:
+    - speaker: jack_1
+      english: 'I am the eldest Jack, sword of the Crown.
+
+        My brothers collected
+        coins. <color=#FFD447>I collect heads</color>.'
+      portuguese: "Eu sou o Valete mais velho, a espada da Coroa.\nMeus irm\xE3os
+        cobravam moedas. <color=#FFD447>Eu cobro cabe\xE7as</color>."
+      spanish: 'Soy la J mayor, la espada de la Corona.
+
+        Mis hermanos cobraban
+        monedas. <color=#FFD447>Yo cobro cabezas</color>.'
+      french: "Je suis l'a\xEEn\xE9 des Valets, l'\xE9p\xE9e de la Couronne.\nMes
+        fr\xE8res prenaient des pi\xE8ces. <color=#FFD447>Moi, des t\xEAtes</color>."
+      german: "Ich bin der \xE4lteste Bube, das Schwert der Krone.\nMeine Br\xFCder
+        kassierten M\xFCnzen. <color=#FFD447>Ich kassiere K\xF6pfe</color>."
+      italian: 'Sono il Fante maggiore, la spada della Corona.
+
+        I miei fratelli
+        riscuotevano monete. <color=#FFD447>Io riscuoto teste</color>.'
+    - speaker: joker
+      english: 'He''s fast and his range is wider: <color=#FFD447>1 to 16</color>.
+
+        Keep
+        moving!'
+      portuguese: "Ele \xE9 r\xE1pido e a faixa \xE9 maior: <color=#FFD447>1 a 16</color>.\nN\xE3o
+        pare de se mexer!"
+      spanish: "Es r\xE1pido y su rango es mayor: <color=#FFD447>1 a 16</color>.\n\xA1No
+        dejes de moverte!"
+      french: "Il est rapide et sa plage est plus grande : <color=#FFD447>1 \xE0
+        16</color>.\nNe t'arr\xEAte pas !"
+      german: "Er ist schnell und sein Bereich ist gr\xF6\xDFer: <color=#FFD447>1
+        bis 16</color>.\nBleib in Bewegung!"
+      italian: "\xC8 veloce e il suo intervallo \xE8 pi\xF9 ampio: <color=#FFD447>da
+        1 a 16</color>.\nNon fermarti!"
+  - id: elder_defeat
+    lines:
+    - speaker: jack_1
+      english: 'Go on, then. The Queen changes her colors
+
+        faster than I
+        change my sword.'
+      portuguese: "Pode ir. A Dama muda de cor\nmais r\xE1pido do que eu troco de
+        espada."
+      spanish: "Adelante. La Reina cambia de color\nm\xE1s r\xE1pido de lo que yo
+        cambio de espada."
+      french: "Vas-y. La Dame change de couleur\nplus vite que je ne change d'\xE9p\xE9e."
+      german: 'Geh nur. Die Dame wechselt ihre Farben
+
+        schneller als ich
+        mein Schwert.'
+      italian: "Vai pure. La Regina cambia colore\npi\xF9 in fretta di quanto io
+        cambi spada."

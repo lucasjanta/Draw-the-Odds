@@ -149,32 +149,60 @@ public class TavernPanel : MonoBehaviour
     }
 
     // ===================== Coringas =====================
-    // 4 colunas × 5 linhas de cartões deitados: ícone, nome, efeito e preço.
+    // 8 por página (4 colunas × 2 linhas) em cartões grandes: ícone, nome, efeito e preço/desafio.
+    // ◄ ► trocam de página (3 páginas para os 20 coringas).
+    private const int JokersPerPage = 8;
+    private int jokerPage;
+
     private void BuildJokers()
     {
-        const float w = 146f, h = 42f, gapX = 150f, gapY = 45f;
+        const float w = 144f, h = 98f, gapX = 150f, gapY = 104f;
         var all = JokerCatalog.All;
-        for (int i = 0; i < all.Length; i++)
+        int pages = Mathf.CeilToInt(all.Length / (float)JokersPerPage);
+        jokerPage = Mathf.Clamp(jokerPage, 0, pages - 1);
+        int first = jokerPage * JokersPerPage;
+        for (int n = 0; n < JokersPerPage && first + n < all.Length; n++)
         {
-            var def = all[i];
-            int col = i % 4, row = i / 4;
+            var def = all[first + n];
+            int col = n % 4, row = n / 4;
             bool owned = ProgressSave.JokerOwned(def.id);
             bool canBuy = ProgressSave.Chips >= def.cost;
-            var rt = Card("Joker" + i, new Vector2((col - 1.5f) * gapX, -row * gapY), new Vector2(w, h),
+            var rt = Card("Joker" + n, new Vector2((col - 1.5f) * gapX, -row * gapY), new Vector2(w, h),
                           owned ? def.color : new Color(0.3f, 0.28f, 0.38f), () => BuyJoker(def));
-            var icon = JokerIcon.Create(rt, def, 26f);
-            icon.Place(new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(5f, 0f), new Vector2(26f, 26f));
+            var icon = JokerIcon.Create(rt, def, 36f);
+            icon.Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(7f, -7f), new Vector2(36f, 36f));
             if (!owned) icon.GetComponent<Image>().color = new Color(0.04f, 0.03f, 0.08f, 1f);
-            var name = SmallText(rt, def.Name, 7f, owned ? def.color : Dim, new Vector2(35f, -4f), new Vector2(w - 70f, 10f), TextAlignmentOptions.TopLeft);
+            var name = SmallText(rt, def.Name, 9f, owned ? def.color : Dim, new Vector2(49f, -7f), new Vector2(w - 54f, 36f), TextAlignmentOptions.Left);
             name.fontStyle = FontStyles.Bold;
-            var desc = SmallText(rt, def.Desc, 6f, owned ? Color.white : Dim, new Vector2(35f, -15f), new Vector2(w - 40f, 24f), TextAlignmentOptions.TopLeft);
-            desc.textWrappingMode = TextWrappingModes.Normal;
-            var fit = desc.GetComponent<TextFit>();
-            if (fit != null) Destroy(fit);
-            string status = owned ? $"<color=#3CC86E>{Loc.T("OWNED")}</color>"
-                                  : $"<color={(canBuy ? "#FFD447" : "#8A8098")}>● {def.cost}</color>";
-            SmallText(rt, status, 7f, Color.white, new Vector2(w - 36f, -4f), new Vector2(32f, 10f), TextAlignmentOptions.TopRight);
+            Wrap(name);
+            var desc = SmallText(rt, def.Desc, 8f, owned ? Color.white : Dim, new Vector2(7f, -47f), new Vector2(w - 14f, 34f), TextAlignmentOptions.TopLeft);
+            Wrap(desc);
+            string status;
+            if (owned) status = $"<color=#3CC86E>{Loc.T("OWNED")}</color>";
+            else if (def.PlayUnlock)
+            {
+                int prog = JokerUnlocks.Progress(def);
+                status = $"<color=#B57CFF>{JokerUnlocks.Challenge(def)}{(prog >= 0 ? $" {prog}/{def.goal}" : "")}</color>";
+            }
+            else status = $"<color={(canBuy ? "#FFD447" : "#8A8098")}>● {def.cost}</color>";
+            var st = SmallText(rt, status, 7f, Color.white, new Vector2(7f, -82f), new Vector2(w - 14f, 12f), TextAlignmentOptions.Right);
+            if (def.PlayUnlock && !owned) st.alignment = TextAlignmentOptions.Left;
         }
+
+        // Paginação
+        var prev = UIFactory.Button("Prev", content, "◄", new Vector2(34f, 18f), () => { jokerPage = (jokerPage + pages - 1) % pages; Refresh(); }, 10f);
+        prev.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-52f, -206f), new Vector2(34f, 18f));
+        var next = UIFactory.Button("Next", content, "►", new Vector2(34f, 18f), () => { jokerPage = (jokerPage + 1) % pages; Refresh(); }, 10f);
+        next.GetComponent<RectTransform>().Place(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(52f, -206f), new Vector2(34f, 18f));
+        Label(content, $"{jokerPage + 1}/{pages}", 10f, UIFactory.Gold, new Vector2(0f, -208f), new Vector2(60f, 16f));
+    }
+
+    // Texto com quebra de linha (sem o TextFit, que só encolhe uma linha).
+    private static void Wrap(TextMeshProUGUI t)
+    {
+        t.textWrappingMode = TextWrappingModes.Normal;
+        var fit = t.GetComponent<TextFit>();
+        if (fit != null) Destroy(fit);
     }
 
     private static TextMeshProUGUI SmallText(Transform parent, string text, float size, Color color, Vector2 topLeft, Vector2 box, TextAlignmentOptions align)
@@ -188,6 +216,12 @@ public class TavernPanel : MonoBehaviour
     private void BuyJoker(JokerDef def)
     {
         if (ProgressSave.JokerOwned(def.id)) { Say(def.Desc, true); return; }
+        if (def.PlayUnlock)
+        {
+            Say(Loc.Pick("Unlock by playing: ", "Libere jogando: ", "Se libera jugando: ", "Se débloque en jouant : ",
+                         "Wird durch Spielen frei: ", "Si sblocca giocando: ") + JokerUnlocks.Challenge(def));
+            return;
+        }
         if (!ProgressSave.SpendChips(def.cost)) { Say(NotEnough); return; }
         ProgressSave.UnlockJoker(def.id);
         AudioManager.Sfx(config.SfxPowerUp, 0.9f, 0f);
@@ -385,7 +419,8 @@ public class TavernPanel : MonoBehaviour
         var t = FindAnyObjectByType<TavernPanel>();
         if (t == null) return "no tavern";
         var parts = index.Split(' ');
-        if (parts.Length > 1) t.closet = (Closet)int.Parse(parts[1]);
+        if (parts.Length > 1 && parts[0] == "0") t.jokerPage = int.Parse(parts[1]);
+        else if (parts.Length > 1) t.closet = (Closet)int.Parse(parts[1]);
         t.ShowTab((Tab)int.Parse(parts[0]));
         return "tab " + index;
     }

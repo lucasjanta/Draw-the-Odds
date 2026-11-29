@@ -34,6 +34,7 @@ public class BossController : MonoBehaviour
     public event Action OnNumberChanged;
     public event Action OnDefeated;
     public event Action OnSuitChanged;    // Dama (fase nova) e Rei (naipe do ataque): o HUD atualiza o nome
+    public event Action<Suit> OnPhaseStarted; // Dama: começou uma fase (o painel do canto mostra o que ela ganha)
 
     // ===================== Fases (Dama) e gêmeos (27/11) =====================
     // Dama: cada vez que a vida zera ela troca de naipe e a vida enche de novo, até passar pelos 4.
@@ -92,13 +93,25 @@ public class BossController : MonoBehaviour
     private float PaceFactor => (1f + Rage) * Boost * SuitPace;               // pausas, passeio e antecipação mais curtos
     private float ProjectileFactor => (1f + Rage * 0.5f) * Boost * SuitPace;  // projéteis um pouco mais rápidos
 
-    // RE-RAISE aceito (CALL): o chefe fica mais rápido por alguns segundos.
-    // Gêmeo que perdeu o irmão: fica mais rápido até o fim da luta.
+    // Gêmeo que perdeu o irmão: fica com RAIVA (treme, solta vapor vermelho) e bem mais rápido até o fim da luta.
+    private const float AvengeBoost = 1.55f;
     private float boostUntil;
-    private float Boost => (Time.time < boostUntil ? 1.25f : 1f) * (avenging ? 1.35f : 1f);
+    private float Boost => (Time.time < boostUntil ? 1.25f : 1f) * (avenging ? AvengeBoost : 1f);
     public void SpeedBoost(float seconds) => boostUntil = Mathf.Max(boostUntil, Time.time + seconds);
-    // Dama na fase de Espadas: tudo 25% mais rápido.
-    private float SuitPace => Data.SuitMode == BossSuitMode.Phases && Suit == Suit.Spades ? 1.25f : 1f;
+
+    // ===================== Dama: o que cada naipe muda (28/11: mais claro e um pouco mais difícil) =====================
+    //  ♠ 35% mais rápida (rastro de fantasmas atrás dela)
+    //  ♥ chute longe (0 de dano) cura 2 (corações sobem dela)
+    //  ♦ número embaralha a cada 11 s (anel com contagem em volta dela)
+    //  ♣ +1 projétil em todo ataque (trevos giram em volta dela)
+    public const float QueenSpadesPace = 1.35f;
+    public const int QueenHeartsHeal = 2;
+    public const float QueenDiamondsShuffle = 11f;
+    public const int QueenClubsExtra = 1;
+    private bool QueenPhase(Suit s) => Data.SuitMode == BossSuitMode.Phases && Suit == s && !IsDead;
+    private float SuitPace => QueenPhase(Suit.Spades) ? QueenSpadesPace : 1f;
+    // Segundos até a próxima embaralhada da Dama de Ouros (o HUD/anel usa).
+    public float ShuffleProgress => QueenPhase(Suit.Diamonds) ? 1f - Mathf.Clamp01((nextPhaseShuffle - Time.time) / QueenDiamondsShuffle) : 0f;
 
     // entryX = onde o chefe para ao entrar (gêmeos: um de cada lado). delay = espera extra antes do 1º ataque.
     public static BossController Spawn(GameConfig config, BossData data, Suit suit, PlayerHealth player, float floorY,
@@ -177,16 +190,137 @@ public class BossController : MonoBehaviour
         Fx.Popup(Loc.Pick("REVENGE!", "VINGANÇA!", "¡VENGANZA!", "VENGEANCE !", "RACHE!", "VENDETTA!"),
                  transform.position + Vector3.up * (sr.bounds.extents.y + 1.6f), new Color(1f, 0.35f, 0.3f), 11f, 1.8f, 1.6f, true, Color.white);
         StartCoroutine(HurtFlash());
-        Fx.Shake(0.3f, 0.2f);
+        StartCoroutine(RageBurst());
+        Fx.Shake(0.45f, 0.3f);
+        // Ataca logo (sem esperar a pausa inteira)
+        quickFollow = true;
+    }
+
+    // Grito de raiva: treme forte por um instante, com anel vermelho.
+    private IEnumerator RageBurst()
+    {
+        var ring = Fx.MakeSprite("RageRing", Fx.Ring, transform.position, new Color(1f, 0.25f, 0.2f), 150);
+        ring.gameObject.AddComponent<ShockRing>().Init(9f, 0.4f, 1f);
+        for (float t = 0f; t < 0.6f; t += Time.deltaTime)
+        {
+            rageShake = 0.35f * (1f - t / 0.6f) + 0.08f;
+            yield return null;
+        }
+    }
+
+    // Tremida contínua do gêmeo com raiva: mexe só o Sprite (filho do Visual), então não briga
+    // com o balanço do passeio. Brilho vermelho pulsando = cópia do sprite por cima.
+    private float rageShake;
+    private float rageSteamTimer;
+    private SpriteRenderer rageGlow;
+
+    private void LateUpdate()
+    {
+        if (visual == null || sr == null) return;
+        if (IsDead || !avenging) { sr.transform.localPosition = Vector3.zero; if (rageGlow != null) rageGlow.enabled = false; QueenAura(); return; }
+
+        float amount = Mathf.Max(rageShake, 0.08f);
+        sr.transform.localPosition = new Vector3(UnityEngine.Random.Range(-amount, amount), UnityEngine.Random.Range(-amount, amount) * 0.5f, 0f);
+        if (rageGlow == null)
+        {
+            rageGlow = Fx.MakeSprite("RageGlow", sr.sprite, sr.transform.position, Color.red, 41, sr.transform);
+            rageGlow.transform.localScale = Vector3.one;
+            rageGlow.transform.localPosition = Vector3.zero;
+        }
+        rageGlow.enabled = true;
+        rageGlow.sprite = sr.sprite;
+        rageGlow.color = new Color(1f, 0.15f, 0.1f, 0.18f + 0.17f * Mathf.Sin(Time.time * 14f));
+
+        // Vapor de raiva saindo da cabeça
+        rageSteamTimer -= Time.deltaTime;
+        if (rageSteamTimer <= 0f)
+        {
+            rageSteamTimer = 0.07f;
+            Vector3 head = transform.position + new Vector3(UnityEngine.Random.Range(-1.2f, 1.2f), sr.bounds.extents.y * 0.8f, 0f);
+            var puff = Fx.MakeSprite("Rage", Fx.Pixel, head, new Color(1f, 0.3f, 0.25f), 45);
+            puff.transform.localScale = Vector3.one * UnityEngine.Random.Range(3f, 5f) / 16f;
+            puff.gameObject.AddComponent<TrailEmber>().Init(0.45f, new Color(1f, 0.45f, 0.3f), new Color(0.6f, 0.05f, 0.05f, 0f),
+                new Vector2(UnityEngine.Random.Range(-0.6f, 0.6f), UnityEngine.Random.Range(2f, 3.2f)));
+        }
+        QueenAura();
+    }
+
+    // ===================== Efeitos visuais das fases da Dama =====================
+    private float auraTimer;
+    private SpriteRenderer shuffleRing;
+
+    private void QueenAura()
+    {
+        if (Data.SuitMode != BossSuitMode.Phases || intro || changingPhase) { HideShuffleRing(); return; }
+        Color c = SuitInfo.GetColor(Suit);
+        auraTimer -= Time.deltaTime;
+        if (Suit == Suit.Diamonds) ShowShuffleRing(c); else HideShuffleRing();
+        if (auraTimer > 0f) return;
+        Vector3 center = transform.position;
+        float half = sr.bounds.extents.y;
+        switch (Suit)
+        {
+            case Suit.Spades:
+                // Fantasmas azuis ficando para trás: "ela está rápida"
+                auraTimer = 0.06f;
+                var ghost = Fx.MakeSprite("QueenGhost", sr.sprite, sr.transform.position, new Color(0.45f, 0.55f, 1f, 0.45f), 39);
+                ghost.transform.localScale = sr.transform.lossyScale;
+                ghost.transform.rotation = sr.transform.rotation;
+                ghost.gameObject.AddComponent<TrailEmber>().Init(0.25f, new Color(0.45f, 0.55f, 1f, 0.45f), new Color(0.2f, 0.3f, 1f, 0f), Vector2.zero);
+                break;
+            case Suit.Hearts:
+                // Corações subindo devagar: "ela se cura"
+                auraTimer = 0.3f;
+                var heart = Fx.WorldText("♥", center + new Vector3(UnityEngine.Random.Range(-1.6f, 1.6f), UnityEngine.Random.Range(-half, half * 0.5f), 0f), 6f, c, 45);
+                heart.gameObject.AddComponent<TrailEmberText>().Init(1.1f, new Vector2(0f, 1.4f));
+                break;
+            case Suit.Clubs:
+                // Trevos girando em volta: "mais projéteis"
+                auraTimer = 0.12f;
+                float a = Time.time * 4f;
+                for (int i = 0; i < 3; i++)
+                {
+                    float ang = a + i * Mathf.PI * 2f / 3f;
+                    Vector3 pos = center + new Vector3(Mathf.Cos(ang) * 2.4f, Mathf.Sin(ang) * half * 1.05f, 0f);
+                    var clover = Fx.WorldText("♣", pos, 5f, c, 45);
+                    clover.gameObject.AddComponent<TrailEmberText>().Init(0.35f, Vector2.zero);
+                }
+                break;
+            case Suit.Diamonds:
+                auraTimer = 0.2f;
+                var sparkle = Fx.MakeSprite("QueenSpark", Fx.Pixel, center + (Vector3)(UnityEngine.Random.insideUnitCircle * 2.2f), new Color(1f, 0.85f, 0.4f), 45);
+                sparkle.transform.localScale = Vector3.one * 3f / 16f;
+                sparkle.gameObject.AddComponent<TrailEmber>().Init(0.5f, Color.white, new Color(c.r, c.g, c.b, 0f), Vector2.up * 0.5f);
+                break;
+        }
+    }
+
+    // Dama de Ouros: anel em volta dela que vai "enchendo" até a próxima embaralhada (pulsa no fim).
+    private void ShowShuffleRing(Color c)
+    {
+        if (shuffleRing == null)
+        {
+            shuffleRing = Fx.MakeSprite("ShuffleRing", Fx.Ring, transform.position, c, 38, transform);
+        }
+        float k = ShuffleProgress;
+        float pulse = k > 0.8f ? 1f + 0.12f * Mathf.Sin(Time.time * 25f) : 1f;
+        shuffleRing.transform.localPosition = visual.localPosition;
+        shuffleRing.transform.localScale = Vector3.one * Mathf.Lerp(3.4f, 1.6f, k) * pulse;
+        shuffleRing.color = new Color(c.r, c.g, c.b, Mathf.Lerp(0.2f, 0.85f, k));
+    }
+
+    private void HideShuffleRing()
+    {
+        if (shuffleRing != null) { Destroy(shuffleRing.gameObject); shuffleRing = null; }
     }
 
     private void Update()
     {
         if (IsDead || intro || changingPhase) return;
-        // Dama na fase de Ouros: o número muda a cada 14 s
+        // Dama na fase de Ouros: o número muda a cada QueenDiamondsShuffle segundos
         if (Data.SuitMode == BossSuitMode.Phases && Suit == Suit.Diamonds && Time.time >= nextPhaseShuffle && !rerolling)
         {
-            nextPhaseShuffle = Time.time + 14f;
+            nextPhaseShuffle = Time.time + QueenDiamondsShuffle;
             StartCoroutine(Reroll("SHUFFLE!"));
         }
         if (Data.RerollEverySeconds <= 0f) return;
@@ -323,6 +457,7 @@ public class BossController : MonoBehaviour
     private IEnumerator RunAttack(BossAttack attack)
     {
         float speed = attack.Speed * ProjectileFactor * diff.AttackSpeedMultiplier;
+        if (QueenPhase(Suit.Clubs)) attack = new BossAttack(attack.Type, attack.Count + QueenClubsExtra, attack.Speed);
         switch (attack.Type)
         {
             case BossAttackType.Volley: yield return Volley(attack.Count, speed); break;
@@ -362,14 +497,25 @@ public class BossController : MonoBehaviour
         transform.position = target;
     }
 
+    // 28/11: o destino é sempre LONGE de onde ele está (atravessa o mapa) e longe de orbes/pacotes,
+    // e se ele parar em cima de um, sai de lá. Assim o chefe não fica "guardando" o poder que o player precisa.
+    private const float WanderMinTravel = 7f, PickupAvoid = 3.2f;
+
     private IEnumerator Wander(float duration)
     {
-        Vector2 dest = RandomArenaPoint();
+        Vector2 dest = WanderPoint();
+        float checkTimer = 0f;
         for (float t = 0f; t < duration; t += Time.deltaTime)
         {
-            Vector2 pos = Vector2.MoveTowards(transform.position, dest, Data.MoveSpeed * PaceFactor * Time.deltaTime);
+            Vector2 pos = Vector2.MoveTowards(transform.position, dest, Data.MoveSpeed * 1.2f * PaceFactor * Time.deltaTime);
             transform.position = pos;
-            if (Vector2.Distance(pos, dest) < 0.1f) dest = RandomArenaPoint();
+            checkTimer -= Time.deltaTime;
+            if (Vector2.Distance(pos, dest) < 0.1f) dest = WanderPoint();
+            else if (checkTimer <= 0f)
+            {
+                checkTimer = 0.5f;
+                if (NearestPickup(pos) < PickupAvoid || NearestPickup(dest) < PickupAvoid) dest = WanderPoint();
+            }
             visual.localPosition = visualBase + Vector3.up * Mathf.Sin(Time.time * 3f) * 0.25f;
             yield return null;
         }
@@ -378,6 +524,32 @@ public class BossController : MonoBehaviour
     // Ponto aleatório da área. Embaixo dos painéis do HUD (cantos de cima) o chefe voa mais baixo:
     // painel do player vai até x ≈ −8,5 e o do chefe começa em x ≈ 6,6; ambos descem até y ≈ 7,1.
     private const float HudLeftX = -6.5f, HudRightX = 4.6f, UnderHudMaxY = 4.4f;
+
+    // Ponto do passeio: longe da posição atual e de orbes/pacotes (o melhor de algumas tentativas).
+    private Vector2 WanderPoint()
+    {
+        Vector2 here = transform.position;
+        Vector2 best = RandomArenaPoint();
+        float bestScore = float.NegativeInfinity;
+        for (int i = 0; i < 12; i++)
+        {
+            Vector2 p = RandomArenaPoint();
+            float score = Mathf.Min(Vector2.Distance(p, here) - WanderMinTravel, NearestPickup(p) - PickupAvoid);
+            if (score >= 0f) return p;
+            if (score > bestScore) { bestScore = score; best = p; }
+        }
+        return best;
+    }
+
+    // Distância até o orbe/pacote mais perto (infinito se não houver).
+    private static float NearestPickup(Vector2 p)
+    {
+        var gm = GameManager.Instance;
+        if (gm == null || gm.Pickups == null) return float.PositiveInfinity;
+        float best = float.PositiveInfinity;
+        foreach (var o in gm.Pickups.OccupiedPoints()) best = Mathf.Min(best, Vector2.Distance(p, o));
+        return best;
+    }
 
     private Vector2 RandomArenaPoint()
     {
@@ -555,7 +727,7 @@ public class BossController : MonoBehaviour
             Vector2 start = transform.position;
             Vector2 back = start - (target - start).normalized * 1.5f;
 
-            yield return MoveTo(back, 0.25f);
+            yield return MoveTo(back, Data.DashWindup / PaceFactor);
             sr.color = new Color(1f, 0.5f, 0.5f);
             AudioManager.Sfx(config.SfxDash, 0.9f, 0.05f, 0.7f); // arrancada (whoosh grave)
             while (Vector2.Distance(transform.position, target) > 0.2f)
@@ -569,7 +741,7 @@ public class BossController : MonoBehaviour
             Fx.Shake(0.55f, 0.28f);
             Fx.Burst(transform.position + Vector3.down * 2f, Color.white, 12, 7f, 0.3f);
             bool last = i == times - 1;
-            yield return new WaitForSeconds(last ? 0.35f : 0.2f);
+            yield return new WaitForSeconds((last ? 0.35f : 0.2f) * Data.DashWindup / 0.25f);
             if (last) yield return MoveTo(RandomArenaPoint(), 0.7f);
             else
             {
@@ -797,8 +969,7 @@ public class BossController : MonoBehaviour
     }
 
     // ===================== Dano =====================
-    // raise: 0 = carta normal · 1 = RAISE · 2 = CALL (ver LuckyMath.ApplyRaise)
-    public HitResult ReceiveCard(Card card, Vector3 hitPosition, int raise = 0)
+    public HitResult ReceiveCard(Card card, Vector3 hitPosition)
     {
         // Coringa Carta Marcada: a 1ª carta que acerta cada chefe vira o número exato.
         bool marked = !IsDead && !intro && global::Jokers.TryUseMarked();
@@ -809,7 +980,6 @@ public class BossController : MonoBehaviour
         }
         var r = LuckyMath.Evaluate(card, SecretNumber);
         r.marked = marked;
-        LuckyMath.ApplyRaise(ref r, raise);
         if (IsDead) return r;
         if (changingPhase) { Fx.Popup("0", hitPosition + Vector3.right, Color.white, 5f, 0.9f); return r; } // trocando de fase: imune
 
@@ -856,18 +1026,6 @@ public class BossController : MonoBehaviour
         }
         if (r.amount > 0 && !r.isHeal && !r.defeated) StartCoroutine(HurtFlash()); // golpe final: sem brilho (o chefe só morre)
         if (r.nearMiss) Fx.Popup("NEAR MISS!", top + Vector3.up * 1.4f, new Color(1f, 0.54f, 0.24f), 8f, 1.2f);
-        // RAISE: ganhou (dano multiplicado) ou estourou (o player leva dano)
-        if (r.raiseWon)
-        {
-            Fx.Popup($"x{LuckyMath.RaiseMultiplier(r.raise)}!", top + Vector3.up * 2.4f, new Color(1f, 0.83f, 0.28f), 13f, 1.5f, 1.6f, true, Color.white);
-            ScreenFlash.Play(new Color(1f, 0.83f, 0.3f), 0.25f, 0.25f);
-        }
-        else if (r.raiseBust > 0)
-        {
-            Fx.Popup("BUSTED!", player.transform.position + Vector3.up * 2.6f, new Color(1f, 0.3f, 0.3f), 10f, 1.4f, 1.6f, true);
-            player.Damage(r.raiseBust, hitPosition);
-        }
-
         OnHit?.Invoke(r);
         OnHealthChanged?.Invoke(CurrentHp, Data.MaxHp);
 
@@ -881,7 +1039,7 @@ public class BossController : MonoBehaviour
         }
         else if (Data.SuitMode == BossSuitMode.Phases && Suit == Suit.Hearts && r.amount <= 0)
         {
-            HealSelf(1); // Dama de Copas: chutar longe do número cura ela
+            HealSelf(QueenHeartsHeal); // Dama de Copas: chutar longe do número cura ela
         }
         else if (r.firstLocked)
         {
@@ -1014,12 +1172,13 @@ public class BossController : MonoBehaviour
         RollNumbers();
         CurrentHp = Data.MaxHp;
         halfRerollDone = false;
-        nextPhaseShuffle = Time.time + 14f;
+        nextPhaseShuffle = Time.time + QueenDiamondsShuffle;
         OnHealthChanged?.Invoke(CurrentHp, Data.MaxHp);
         OnNumberChanged?.Invoke();
         string phaseText = Loc.Pick("PHASE", "FASE", "FASE", "PHASE", "PHASE", "FASE") + $" {Phase + 1}/{PhaseCount}  {SuitInfo.Symbol(next)}";
         Fx.Popup(phaseText, transform.position + Vector3.up * (sr.bounds.extents.y + 1.6f), SuitInfo.GetColor(next), 12f, 2f, 1.6f, true, Color.white);
         Fx.Popup(PhaseRuleText(next), transform.position + Vector3.down * (sr.bounds.extents.y + 1f), Color.white, 7f, 2.4f);
+        OnPhaseStarted?.Invoke(next);
         yield return new WaitForSeconds(0.9f);
         changingPhase = false;
     }
@@ -1030,7 +1189,7 @@ public class BossController : MonoBehaviour
         Suit.Spades => Loc.Pick("SPADES: FASTER", "ESPADAS: MAIS RÁPIDA", "ESPADAS: MÁS RÁPIDA", "PIQUE : PLUS RAPIDE", "PIK: SCHNELLER", "PICCHE: PIÙ VELOCE"),
         Suit.Hearts => Loc.Pick("HEARTS: MISSES HEAL HER", "COPAS: ERRAR CURA ELA", "CORAZONES: FALLAR LA CURA", "CŒUR : RATER LA SOIGNE", "HERZ: FEHLWÜRFE HEILEN SIE", "CUORI: SBAGLIARE LA CURA"),
         Suit.Diamonds => Loc.Pick("DIAMONDS: NUMBER SHUFFLES", "OUROS: NÚMERO EMBARALHA", "DIAMANTES: EL NÚMERO SE BARAJA", "CARREAU : LE NOMBRE CHANGE", "KARO: ZAHL WECHSELT", "QUADRI: IL NUMERO CAMBIA"),
-        _ => Loc.Pick("CLUBS: STEADY", "PAUS: NORMAL", "TRÉBOLES: NORMAL", "TRÈFLE : NORMAL", "KREUZ: NORMAL", "FIORI: NORMALE"),
+        _ => Loc.Pick("CLUBS: MORE PROJECTILES", "PAUS: MAIS PROJÉTEIS", "TRÉBOLES: MÁS PROYECTILES", "TRÈFLE : PLUS DE PROJECTILES", "KREUZ: MEHR GESCHOSSE", "FIORI: PIÙ PROIETTILI"),
     };
 
     // Tutorial: ao voltar uma dica o Coringa recupera a vida.
@@ -1050,6 +1209,7 @@ public class BossController : MonoBehaviour
         if (flipping) { visual.localScale = Vector3.one; sr.sprite = flipFront; flipping = false; } // morreu girando
         sr.color = Color.white;
         ClearWarnings();
+        HideShuffleRing();
         if (Partner != null && !Partner.IsDead) Partner.Avenge(); // gêmeos: o outro fica com raiva
         OnDefeated?.Invoke();
         StartCoroutine(DeathAnimation());

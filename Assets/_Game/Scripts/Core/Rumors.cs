@@ -9,6 +9,7 @@ public static class Rumors
     public const int PerBoss = 3;
     public const int Bosses = 3;
     public const int ChipReward = 25;
+    public const float KingTimeLimit = 120f; // boato do Rei: vencer em até 2 minutos
 
     public static int Index(int boss, int slot) => boss * PerBoss + slot;
 
@@ -17,7 +18,8 @@ public static class Rumors
     {
         public int hits, crits, damageTaken;
         public bool firstHitCritical;
-        public bool raiseWon;
+        public int fusions, redraws;
+        public float startTime = UnityEngine.Time.time;
     }
     public static FightTrack Track { get; private set; } = new FightTrack();
     public static void BeginFight() => Track = new FightTrack();
@@ -32,8 +34,8 @@ public static class Rumors
         {
             // 0 = vencer · 1 e 2 dependem do chefe
             true,
-            boss == 0 ? t.firstHitCritical : boss == 1 ? t.raiseWon : t.crits >= 3,
-            boss == 2 ? t.raiseWon : t.damageTaken == 0,
+            boss == 0 ? t.firstHitCritical : boss == 1 ? t.fusions == 0 : t.crits >= 3,
+            boss == 2 ? UnityEngine.Time.time - t.startTime <= KingTimeLimit : t.damageTaken == 0,
         };
         for (int slot = 0; slot < PerBoss; slot++)
         {
@@ -72,9 +74,12 @@ public static class Rumors
         if (boss == 0 && slot == 1)
             return Loc.Pick("Critical with your first hit", "Crítico no primeiro acerto", "Crítico en tu primer golpe",
                             "Critique au premier coup", "Kritisch mit dem ersten Treffer", "Critico al primo colpo");
-        if ((boss == 1 && slot == 1) || (boss == 2 && slot == 2))
-            return Loc.Pick($"Win a RAISE against {b}", $"Ganhe um TRUCO contra {b}", $"Gana un TRUCO contra {b}",
-                            $"Gagne une RELANCE contre {b}", $"Gewinne ein RAISE gegen {b}", $"Vinci un RILANCIO contro {b}");
+        if (boss == 1 && slot == 1)
+            return Loc.Pick($"Beat {b} without merging cards", $"Vença {b} sem fundir cartas", $"Vence {es} sin fusionar cartas",
+                            $"Bats {b} sans fusionner de cartes", $"Besiege {b} ohne Karten zu verschmelzen", $"Batti {b} senza fondere carte");
+        if (boss == 2 && slot == 2)
+            return Loc.Pick($"Beat {b} in under 2 minutes", $"Vença {b} em menos de 2 minutos", $"Vence {es} en menos de 2 minutos",
+                            $"Bats {b} en moins de 2 minutes", $"Besiege {b} in unter 2 Minuten", $"Batti {b} in meno di 2 minuti");
         if (boss == 2 && slot == 1)
             return Loc.Pick($"3 criticals in one fight with {b}", $"3 críticos numa luta contra {b}", $"3 críticos en una pelea con {b}",
                             $"3 critiques dans un combat contre {b}", $"3 kritische Treffer gegen {b}", $"3 critici in uno scontro con {b}");
@@ -102,9 +107,9 @@ public static class Rumors
             case 4: return Loc.Pick("She rewrites her number when nobody's looking.", "Ela reescreve o número quando ninguém está olhando.",
                 "Reescribe su número cuando nadie mira.", "Elle réécrit son nombre quand personne ne regarde.",
                 "Sie schreibt ihre Zahl um, wenn keiner hinsieht.", "Riscrive il suo numero quando nessuno guarda.");
-            case 5: return Loc.Pick("Her favorite game is truco. She always calls.", "O jogo favorito dela é truco. Ela sempre pede seis.",
-                "Su juego favorito es el truco. Siempre canta retruco.", "Son jeu préféré, c'est la relance. Elle suit toujours.",
-                "Ihr Lieblingsspiel ist Poker. Sie geht immer mit.", "Il suo gioco preferito è il truco. Rilancia sempre.");
+            case 5: return Loc.Pick("Her mirror only knows one sentence: 'you win'.", "O espelho dela só sabe uma frase: 'você venceu'.",
+                "Su espejo solo sabe una frase: 'has ganado'.", "Son miroir ne connaît qu'une phrase : « tu as gagné ».",
+                "Ihr Spiegel kennt nur einen Satz: 'Du gewinnst'.", "Il suo specchio conosce una sola frase: 'hai vinto'.");
             case 6: return Loc.Pick("The King never learned to play. Someone plays FOR him.", "O Rei nunca aprendeu a jogar. Alguém joga POR ele.",
                 "El Rey nunca aprendió a jugar. Alguien juega POR él.", "Le Roi n'a jamais su jouer. Quelqu'un joue POUR lui.",
                 "Der König lernte nie zu spielen. Jemand spielt FÜR ihn.", "Il Re non ha mai imparato a giocare. Qualcuno gioca PER lui.");

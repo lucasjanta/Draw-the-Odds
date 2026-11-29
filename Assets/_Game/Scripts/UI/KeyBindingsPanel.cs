@@ -10,7 +10,7 @@ using UnityEngine.UI;
 public class KeyBindingsPanel : MonoBehaviour
 {
     private static readonly string[] ActionNames =
-        { "MOVE LEFT", "MOVE RIGHT", "DROP DOWN", "JUMP", "DASH", "NEW HAND", "MERGE SLOT 1", "MERGE SLOT 2", "PAUSE", "RAISE" };
+        { "MOVE LEFT", "MOVE RIGHT", "DROP DOWN", "JUMP", "DASH", "NEW HAND", "MERGE SLOT 1", "MERGE SLOT 2", "PAUSE" };
 
     private TextMeshProUGUI[] keyLabels;
     private int waiting = -1; // ação esperando tecla nova (-1 = nenhuma)

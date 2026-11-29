@@ -39,6 +39,7 @@ public static class BossRosterSetup
 
         // 1. Valete de Paus: o mesmo de antes, mas sempre ♣
         jack.Identity("JACK", "JACK", "boss0", 0, 0, 15, false).SuitRule(BossSuitMode.Fixed, Suit.Clubs);
+        jack.EditorSetHp(16); // 28/11: um pouco mais de vida
 
         // 2. Gêmeos: dois Valetes (♥ e ♦), menos vida cada, ataques mais espaçados
         var twins = jack.Clone()
@@ -50,26 +51,25 @@ public static class BossRosterSetup
             .Dice(1.02f, new Color32(0xFF, 0x7A, 0x8A, 0xFF), false)
             .Combo(0f)
             .Bonus(0f)
-            .ReRaise(0.25f)
             .Multiply(0.07f);
 
         // 3. Valete de Espadas: o irmão mais velho, mais rápido, faixa 1–16, com investidas
         var elder = jack.Clone()
             .Identity("ELDER JACK", "ELDER JACK", "elder", -1, 1, 25, false)
             .SuitRule(BossSuitMode.Fixed, Suit.Spades)
-            .Stats(18, 1, 16, 1.9f, 0.92f, 6.2f, 0.3f, false, 0f)
-            .Faces(A(Volley, 3, 13.5f), A(Dash, 1, 33f), A(Rain, 4, 21f), A(Jokers, 2, 19f), A(Volley, 4, 14f), A(Dash, 2, 35f))
+            .Stats(18, 1, 16, 1.6f, 0.92f, 6.2f, 0.3f, false, 0f)
+            .Faces(A(Dash, 2, 40f), A(Volley, 3, 13.5f), A(Dash, 1, 44f), A(Rain, 4, 21f), A(Dash, 3, 42f), A(Jokers, 2, 19f))
+            .Windup(0.13f)
             .Stage(1, new Color32(0x0C, 0x12, 0x22, 0xFF), new Color32(0x2E, 0x3A, 0x8C, 0xFF))
             .Dice(1.06f, new Color32(0x8C, 0xA8, 0xFF, 0xFF), false)
             .Combo(0.2f)
             .Bonus(0.15f, A(Roulette, 6, 8f))
-            .ReRaise(0.3f)
             .Multiply(0.09f)
             .Music(queen.MusicIntro, queen.MusicLoop);
 
-        // 4. Dama: 4 fases de 8 de vida (uma por naipe)
+        // 4. Dama: 4 fases de 10 de vida (uma por naipe)
         queen.Identity("QUEEN", "QUEEN", "boss1", 1, 1, 35, true).SuitRule(BossSuitMode.Phases)
-             .Stats(8, 1, 20, 1.8f, 0.9f, queen.MoveSpeed, 0.3f, false, 0f);
+             .Stats(10, 1, 20, 1.55f, 0.9f, queen.MoveSpeed, 0.3f, false, 0f);
 
         // 5. Rei: naipe por ataque, bem resistente
         king.Identity("KING", "KING", "boss2", 2, 2, 50, false).SuitRule(BossSuitMode.PerAttack)

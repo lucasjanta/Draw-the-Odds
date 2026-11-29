@@ -14,7 +14,7 @@ public class GameManager : MonoBehaviour
     public class RunStats
     {
         public int cardsThrown, criticals, fusions, damageTaken, deaths;
-        public int hits, damageDealt, healed, bossesBeaten, raisesWon; // mostrados na pausa e no ranking
+        public int hits, damageDealt, healed, bossesBeaten; // mostrados na pausa e no ranking
         public int chipsEarned;       // fichas ganhas nesta run (vão para a taverna)
         public float rankedElapsed = -1f; // tempo da run ao vencer o Rei (o Ás secreto não conta no ranking)
         public float startTime;       // Time.time quando o trecho atual começou
@@ -100,7 +100,6 @@ public class GameManager : MonoBehaviour
     public BossData CurrentBossData { get; private set; }
     public Suit CurrentBossSuit { get; private set; }
     public PickupSpawner Pickups { get; private set; }
-    public RaiseController Raise { get; } = new RaiseController();
     public bool IsSecretBoss => !EndlessMode && BossIndex == config.SecretBossIndex;
 
     // O tutorial trava o input do jogador durante as pausas explicativas.
@@ -119,6 +118,7 @@ public class GameManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+        StoryLines.Script = config != null ? config.StoryScript : null; // diálogos editados no Inspector
         // Portal (CrazyGames etc.): inicia o SDK. Quando ele responder, aplica o idioma do jogador
         // (só se ele nunca escolheu um nas Opções).
         Portal.Init();
@@ -153,7 +153,7 @@ public class GameManager : MonoBehaviour
         PlayerHealth.SetMax(PlayerMaxHp, true);
         PlayerHealth.OnDied += HandlePlayerDied;
         PlayerHealth.OnDamaged += amount => Stats.damageTaken += amount;
-        Fusion.OnEnded += success => { if (success) Stats.fusions++; }; // o som da carta nova toca no FusionPanel (na revelação)
+        Fusion.OnEnded += success => { if (success) { Stats.fusions++; Rumors.Track.fusions++; if (!IsTutorial) JokerUnlocks.AddMerge(); } }; // o som da carta nova toca no FusionPanel (na revelação)
         Fusion.OnStarted += () => AudioManager.Sfx(config.SfxPowerUp);
         PlayerHealth.OnDamaged += _ => AudioManager.Sfx(config.SfxPlayerHurt);
         PlayerHealth.OnDied += () => AudioManager.Sfx(config.SfxPlayerDeath, 1f, 0f);
@@ -171,7 +171,7 @@ public class GameManager : MonoBehaviour
         Fusion.WindowProvider = () => CurrentDifficulty.FusionWindow > 0f ? CurrentDifficulty.FusionWindow + Jokers.ExtraFusionSeconds : 0f;
         Fusion.PreviewProvider = () => CurrentDifficulty.FusionPreview || Jokers.FusionPreview;
 
-        // Boatos: acompanha a luta atual (dano levado, críticos, 1º acerto, RAISE ganho).
+        // Boatos: acompanha a luta atual (dano levado, críticos, 1º acerto).
         PlayerHealth.OnDamaged += amount => Rumors.Track.damageTaken += amount;
         OnBossHit += r =>
         {
@@ -179,7 +179,6 @@ public class GameManager : MonoBehaviour
             if (t.hits == 0 && r.isCritical) t.firstHitCritical = true;
             t.hits++;
             if (r.isCritical) t.crits++;
-            if (r.raiseWon) { t.raiseWon = true; Stats.raisesWon++; }
         };
 
         // Dicas curtas (só fora do tutorial e uma vez cada)
@@ -444,7 +443,6 @@ public class GameManager : MonoBehaviour
         else if (Jokers.Has(JokerId.LuckyChip) && pendingRedraws < 0) RedrawsLeft++;
         Jokers.NewBoss();
         Hand.MaxSize = config.MaxHandSize + Jokers.ExtraMaxHand; // coringa Mão Grande
-        Raise.NewFight(index >= 0);
         Rumors.BeginFight();
         if (pendingHp > 0) { PlayerHealth.SetCurrent(pendingHp); pendingHp = -1; }
         if (pendingRedraws >= 0) { RedrawsLeft = pendingRedraws; pendingRedraws = -1; }
@@ -758,7 +756,7 @@ public class GameManager : MonoBehaviour
         {
             if (other != null && other != b && !other.IsDead)
             {
-                Boss = other; // o sobrevivente vira o chefe principal (pistas, RAISE...)
+                Boss = other; // o sobrevivente vira o chefe principal (pistas...)
                 AudioManager.Sfx(config.SfxBossDefeated, 0.7f, 0f, 1.2f);
                 return;
             }
@@ -792,7 +790,7 @@ public class GameManager : MonoBehaviour
         else if (r.amount > 0) AudioManager.Sfx(config.SfxHit);
         else AudioManager.Sfx(config.SfxMiss, 0.8f); // acertou longe do número: som próprio de "sem dano"
         if (!r.isCritical) PlayCloseness(r.distance);
-        if (r.isCritical) Stats.criticals++;
+        if (r.isCritical) { Stats.criticals++; if (!IsTutorial) JokerUnlocks.AddCrit(); }
         if (r.amount > 0) { Stats.hits++; Stats.damageDealt += r.amount; }
         ui.Tips.Request(r.isCritical ? "crit" : "hint");
         if (r.bonusCards > 0)
@@ -844,6 +842,7 @@ public class GameManager : MonoBehaviour
         Stats.chipsEarned += rumors.Count * Rumors.ChipReward;
         // Conquistas (roupas e versos de carta)
         var trophies = Achievements.OnBossBeaten(this);
+        var newJokers = JokerUnlocks.Check(this); // coringas liberados jogando
 
         // Venceu a Dama pela primeira vez: libera o modo infinito.
         bool unlockedNow = !EndlessMode && CurrentBossData.UnlocksEndless && !EndlessUnlocked;
@@ -858,10 +857,18 @@ public class GameManager : MonoBehaviour
         foreach (int rumor in rumors)
         {
             ui.ShowBanner(Loc.Pick("NEW RUMOR!", "BOATO NOVO!", "¡RUMOR NUEVO!", "NOUVELLE RUMEUR !", "NEUES GERÜCHT!", "NUOVA VOCE!") + $"  +{Rumors.ChipReward}",
-                          "<size=60%>" + Rumors.Lore(rumor) + "</size>", 2.6f);
+                          "<size=42%>" + Rumors.Lore(rumor) + "</size>", 3.2f, true);
             yield return new WaitForSeconds(3f);
         }
         yield return ShowTrophies(trophies);
+        foreach (var j in newJokers)
+        {
+            var def = JokerCatalog.Get(j);
+            ui.ShowBanner(Loc.Pick("NEW JOKER UNLOCKED!", "CORINGA NOVO LIBERADO!", "¡COMODÍN NUEVO!", "NOUVEAU JOKER !", "NEUER JOKER!", "NUOVO JOLLY!"),
+                          $"<color=#{ColorUtility.ToHtmlStringRGB(def.color)}>{def.Name}</color>\n<size=55%>{def.Desc}</size>", 2.6f, true);
+            AudioManager.Sfx(config.SfxPowerUp, 0.8f, 0f, 1.1f);
+            yield return new WaitForSeconds(3f);
+        }
 
         bool kingBeaten = !EndlessMode && BossIndex == config.Bosses.Count - 1;
         if (kingBeaten) Stats.rankedElapsed = Stats.Elapsed; // o ranking conta a run até o Rei
@@ -933,7 +940,7 @@ public class GameManager : MonoBehaviour
         foreach (int a in trophies)
         {
             ui.ShowBanner(Loc.Pick("ACHIEVEMENT!", "CONQUISTA!", "¡LOGRO!", "SUCCÈS !", "ERFOLG!", "OBIETTIVO!"),
-                          $"{Achievements.Name(a)}\n<size=55%>{Achievements.RewardText(a)}</size>", 2.6f);
+                          $"{Achievements.Name(a)}\n<size=55%>{Achievements.RewardText(a)}</size>", 2.6f, true);
             AudioManager.Sfx(config.SfxVictory, 0.6f, 0f, 1.2f);
             yield return new WaitForSeconds(3f);
         }
@@ -972,38 +979,6 @@ public class GameManager : MonoBehaviour
         // Tudo ou Nada: a vida máxima cai na hora (a vida atual não passa do novo máximo)
         if (picked.Value == JokerId.AllIn) PlayerHealth.SetMax(PlayerMaxHp, false);
         yield return null; // o clique que escolheu não vira arremesso
-        InputLocked = wasLocked;
-    }
-
-    // ===================== RAISE / TRUCO =====================
-    // Botão RAISE (ou tecla T): a próxima carta vale a aposta. Às vezes o chefe responde RE-RAISE.
-    public void TryRaise()
-    {
-        if (!CanAct || Fusion.Active || Boss == null || Boss.IsDead || IsTutorial || !Raise.Available) return;
-        float chance = EndlessMode ? 0.4f : CurrentBossData.ReRaiseChance;
-        bool reRaise = Raise.Start(chance);
-        Fx.Popup(RaiseController.RaiseWord, player.transform.position + Vector3.up * 2.8f, new Color(1f, 0.83f, 0.28f), 12f, 1.3f, 1.6f, true, Color.white);
-        AudioManager.Sfx(config.SfxPowerUp, 0.9f, 0f, 1.2f);
-        Fx.Shake(0.2f, 0.15f);
-        if (reRaise) StartCoroutine(ReRaiseRoutine());
-    }
-
-    private IEnumerator ReRaiseRoutine()
-    {
-        yield return new WaitForSeconds(0.45f); // o grito do jogador aparece antes da resposta
-        if (Boss == null || Boss.IsDead || State != GameState.Playing) { Raise.Answer(false); yield break; }
-        bool wasLocked = InputLocked;
-        InputLocked = true;
-        FusionController.SetTimeScale(0f); // tempo parado enquanto decide
-        Fx.Popup(RaiseController.ReRaiseWord, Boss.transform.position + Vector3.up * 3.6f, new Color(1f, 0.35f, 0.3f), 13f, 1.6f, 1.2f, true, Color.white);
-        AudioManager.Sfx(config.SfxDiceLand, 1f, 0f, 0.8f);
-        bool? call = null;
-        ui.RaiseUi.Ask(c => call = c);
-        while (call == null) yield return null;
-        Raise.Answer(call.Value);
-        if (call.Value && Boss != null) Boss.SpeedBoost(8f);
-        FusionController.SetTimeScale(1f);
-        yield return null;
         InputLocked = wasLocked;
     }
 
@@ -1066,6 +1041,7 @@ public class GameManager : MonoBehaviour
     {
         if (!CanAct || Fusion.Active || RedrawsLeft <= 0) return;
         RedrawsLeft--;
+        Rumors.Track.redraws++;
         Hand.RemoveAll();
         AudioManager.Sfx(config.SfxNewHand);
         StartCoroutine(DealUpTo(StartingHand));
@@ -1348,18 +1324,32 @@ public class GameManager : MonoBehaviour
         return "belt: " + string.Join(",", Jokers.Belt);
     }
 
-    public static string DebugRaise()
-    {
-        if (Instance == null) return "no game";
-        Instance.TryRaise();
-        return "raise " + Instance.Raise.State;
-    }
-
     public static string DebugBoss(string index)
     {
         if (Instance == null) return "no game";
         Instance.StopAllCoroutines();
         Instance.StartCoroutine(Instance.BeginBoss(int.Parse(index)));
         return "ok";
+    }
+
+    // call GameManager.DebugRumor 5 → mostra o aviso de boato (fonte com acento)
+    public static string DebugRumor(string index)
+    {
+        if (Instance == null) return "no game";
+        Instance.ui.ShowBanner(Loc.Pick("NEW RUMOR!", "BOATO NOVO!", "¡RUMOR NUEVO!", "NOUVELLE RUMEUR !", "NEUES GERÜCHT!", "NUOVA VOCE!") + $"  +{Rumors.ChipReward}",
+                               "<size=42%>" + Rumors.Lore(int.Parse(index)) + "</size>", 6f, true);
+        return "ok";
+    }
+
+    // call GameManager.DebugHurtBoss "0 50" → tira vida do chefe i (gêmeos: 0 ou 1; Dama: zera a fase)
+    public static string DebugHurtBoss(string arg)
+    {
+        if (Instance == null) return "no game";
+        var p = arg.Split(' ');
+        int i = int.Parse(p[0]), n = p.Length > 1 ? int.Parse(p[1]) : 99;
+        if (i >= Instance.activeBosses.Count) return "no boss " + i;
+        var b = Instance.activeBosses[i];
+        for (int k = 0; k < n && !b.IsDead && b.IsVulnerable; k++) b.ReceiveCard(new Card(Suit.Clubs, b.SecretNumber), b.transform.position);
+        return $"boss {i} hp {b.CurrentHp} phase {b.Phase}";
     }
 }

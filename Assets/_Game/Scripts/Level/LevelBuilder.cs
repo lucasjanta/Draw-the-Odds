@@ -238,7 +238,7 @@ public class LevelBuilder
     {
         Vector2 best = Vector2.zero;
         float bestScore = float.NegativeInfinity;
-        for (int i = 0; i < 20; i++)
+        for (int i = 0; i < 60; i++)
         {
             var s = surfaces[Random.Range(0, surfaces.Count)];
             var p = new Vector2(Random.Range(s.minX, s.maxX), s.top + 0.9f);

@@ -10,7 +10,7 @@ public class RunStatsPanel : MonoBehaviour
     private const float W = 300f, H = 304f;
     private static readonly string[] Labels =
     {
-        "TIME", "CARDS THROWN", "HITS", "CRITICALS", "DAMAGE DEALT", "FUSIONS", "RAISES WON", "DAMAGE TAKEN", "HEALED", "DEATHS", "CHIPS EARNED",
+        "TIME", "CARDS THROWN", "HITS", "CRITICALS", "DAMAGE DEALT", "FUSIONS", "DAMAGE TAKEN", "HEALED", "DEATHS", "CHIPS EARNED",
     };
 
     private TextMeshProUGUI header;
@@ -71,7 +71,7 @@ public class RunStatsPanel : MonoBehaviour
         string[] v =
         {
             $"{seconds / 60}:{seconds % 60:00}", s.cardsThrown.ToString(), $"{s.hits} <size=80%>({accuracy}%)</size>", s.criticals.ToString(),
-            s.damageDealt.ToString(), s.fusions.ToString(), s.raisesWon.ToString(), s.damageTaken.ToString(), s.healed.ToString(),
+            s.damageDealt.ToString(), s.fusions.ToString(), s.damageTaken.ToString(), s.healed.ToString(),
             s.deaths.ToString(), "● " + s.chipsEarned,
         };
         for (int i = 0; i < values.Length; i++) values[i].text = v[i];

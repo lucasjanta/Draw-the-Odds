@@ -46,14 +46,15 @@ public class PickupSpawner : MonoBehaviour
         powers.RemoveAll(p => p == null);
         var cfg = gm.Config;
 
-        // Pacote de cartas: aparece sempre que a mão tem até 7 cartas (LowHandThreshold) e não tem
-        // outro no mapa. Mão vazia = rápido; mão quase cheia = espera um pouco mais.
-        if (CardsEnabled && gm.Hand.Count <= cfg.LowHandThreshold && cardPickups.Count == 0)
+        // Pacote de cartas: aparece sempre que a mão tem até 7 cartas (LowHandThreshold).
+        // Mão vazia = quase na hora; mão baixa (até 3) = rápido e pode ter 2 pacotes no mapa.
+        int maxPacks = gm.Hand.Count <= 3 ? 2 : 1;
+        if (CardsEnabled && gm.Hand.Count <= cfg.LowHandThreshold && cardPickups.Count < maxPacks)
         {
             if (cardTimer < 0f)
-                cardTimer = gm.Hand.Count == 0 ? 0.6f
-                          : gm.Hand.Count <= 3 ? Random.Range(1.2f, 2.8f)
-                          : Random.Range(2.5f, 4.5f);
+                cardTimer = gm.Hand.Count == 0 ? 0.4f
+                          : gm.Hand.Count <= 3 ? Random.Range(0.8f, 2f)
+                          : Random.Range(1.8f, 3.4f);
             cardTimer -= Time.deltaTime;
             if (cardTimer <= 0f)
             {
@@ -85,6 +86,16 @@ public class PickupSpawner : MonoBehaviour
     private PowerType NextPowerType()
     {
         if (Random.value < gm.CurrentBossData.MultiplyChance) return PowerType.Multiply;
+        // Equilibra com o que já está no mapa: nunca acumula só um sinal.
+        int adds = 0, subs = 0;
+        foreach (var p in powers)
+        {
+            if (p == null) continue;
+            if (p.Type == PowerType.Add) adds++;
+            else if (p.Type == PowerType.Subtract) subs++;
+        }
+        if (adds > subs) nextIsAdd = false;
+        else if (subs > adds) nextIsAdd = true;
         PowerType type = nextIsAdd ? PowerType.Add : PowerType.Subtract;
         nextIsAdd = !nextIsAdd;
         return type;
@@ -99,19 +110,25 @@ public class PickupSpawner : MonoBehaviour
         var cards = new List<Card>();
         for (int i = 0; i < count; i++) cards.Add(specific ? Card.RandomOfSuit(suit) : Card.Random());
 
-        Vector2 pos = level.RandomSpawnPoint(gm.Player.transform.position, 6f);
+        Vector2 pos = level.RandomSpawnPoint(gm.Player.transform.position, 6f, OccupiedPoints(), MinSpacing);
         cardPickups.Add(CardPickup.Spawn(cfg, cards, specific, pos));
     }
 
+    // Distância mínima entre orbes/pacotes (2 poderes nunca ocupam o mesmo espaço).
+    private const float MinSpacing = 3f;
+
     public void SpawnPower(PowerType type)
     {
-        Vector2 pos = level.RandomSpawnPoint(gm.Player.transform.position, 7f, OccupiedPoints(), 3f);
+        var others = OccupiedPoints();
+        Vector2 pos = level.RandomSpawnPoint(gm.Player.transform.position, 7f, others, MinSpacing);
+        foreach (var o in others)
+            if (Vector2.Distance(pos, o) < MinSpacing * 0.8f) { powerTimer = 0.6f; return; } // sem lugar livre agora
         var life = gm.Config.PowerLifetime;
         powers.Add(PowerPickup.Spawn(type, pos, Random.Range(life.x, life.y)));
     }
 
     // Onde já tem orbe ou pacote (para o próximo não nascer em cima).
-    private List<Vector2> OccupiedPoints()
+    public List<Vector2> OccupiedPoints()
     {
         var list = new List<Vector2>();
         foreach (var p in powers) if (p != null) list.Add(p.transform.position);

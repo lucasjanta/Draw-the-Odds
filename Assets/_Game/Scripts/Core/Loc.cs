@@ -99,9 +99,12 @@ public static class Loc
     public static string LanguageName => Names[(int)Current];
 
     // Escolhe direto entre as versões (para frases montadas no código, com cores no meio).
+    // Forced: só o Editor usa (exportar os diálogos em todos os idiomas sem trocar o idioma salvo).
+    public static Language? Forced;
+
     public static string Pick(string en, string pt, string es, string fr, string de, string it)
     {
-        switch (Current)
+        switch (Forced ?? Current)
         {
             case Language.Portuguese: return pt;
             case Language.Spanish: return es;
@@ -302,7 +305,6 @@ public static class Loc
         R("OWNED", "SEU", "TUYO", "ACQUIS", "GEHÖRT DIR", "TUO"),
         R("EQUIPPED", "EM USO", "EN USO", "ÉQUIPÉ", "AUSGERÜSTET", "IN USO"),
         R("NEW!", "NOVO!", "¡NUEVO!", "NOUVEAU !", "NEU!", "NUOVO!"),
-        R("RAISE", "TRUCO", "TRUCO", "RELANCE", "RAISE", "RILANCIO"),
         R("CLASSIC", "CLÁSSICO", "CLÁSICO", "CLASSIQUE", "KLASSISCH", "CLASSICO"),
         R("ROYAL GOLD", "OURO REAL", "ORO REAL", "OR ROYAL", "KÖNIGSGOLD", "ORO REALE"),
         R("EMERALD", "ESMERALDA", "ESMERALDA", "ÉMERAUDE", "SMARAGD", "SMERALDO"),
@@ -315,7 +317,6 @@ public static class Loc
         R("CRITICALS", "CRÍTICOS", "CRÍTICOS", "CRITIQUES", "KRITISCH", "CRITICI"),
         R("DAMAGE DEALT", "DANO CAUSADO", "DAÑO HECHO", "DÉGÂTS INFLIGÉS", "SCHADEN VERURSACHT", "DANNI INFLITTI"),
         R("FUSIONS", "FUSÕES", "FUSIONES", "FUSIONS", "FUSIONEN", "FUSIONI"),
-        R("RAISES WON", "TRUCOS GANHOS", "TRUCOS GANADOS", "RELANCES GAGNÉES", "RAISES GEWONNEN", "RILANCI VINTI"),
         R("DAMAGE TAKEN", "DANO SOFRIDO", "DAÑO RECIBIDO", "DÉGÂTS SUBIS", "SCHADEN ERLITTEN", "DANNI SUBITI"),
         R("HEALED", "CURADO", "CURADO", "SOIGNÉ", "GEHEILT", "CURATO"),
         R("CHIPS EARNED", "FICHAS GANHAS", "FICHAS GANADAS", "JETONS GAGNÉS", "CHIPS VERDIENT", "FICHE VINTE"),

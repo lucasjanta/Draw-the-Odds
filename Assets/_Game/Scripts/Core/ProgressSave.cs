@@ -57,13 +57,18 @@ public static class ProgressSave
         get
         {
             int mask = 0;
-            foreach (var def in JokerCatalog.All) if (def.cost == 0) mask |= 1 << (int)def.id;
+            foreach (var def in JokerCatalog.All) if (def.cost == 0 && !def.PlayUnlock) mask |= 1 << (int)def.id;
             return mask;
         }
     }
 
     // Coringa de custo 0 vale sempre (os iniciais novos aparecem mesmo para quem já tinha save antigo).
-    public static bool JokerOwned(JokerId id) => JokerCatalog.Get(id).cost == 0 || GetBit(JokersKey, (int)id, StarterMask);
+    // Coringa liberado jogando (JokerUnlocks) só vale depois do desafio cumprido.
+    public static bool JokerOwned(JokerId id)
+    {
+        var def = JokerCatalog.Get(id);
+        return (def.cost == 0 && !def.PlayUnlock) || GetBit(JokersKey, (int)id, StarterMask);
+    }
     public static void UnlockJoker(JokerId id) => SetBit(JokersKey, (int)id, StarterMask);
 
     // ===================== Versos de carta (cosmético) =====================

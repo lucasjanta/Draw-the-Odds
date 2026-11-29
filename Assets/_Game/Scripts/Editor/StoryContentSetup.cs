@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Menu "Draw the Odds/Setup Story Content": liga o conteúdo novo (26/11) no GameConfig que já existia:
 //  - sprite do Ás secreto (Art/Cards/Deck/boss_ace_0.png, gerado por Tools/make_ace_card.py);
-//  - ataques extras (roleta / cartas marcadas) na Dama e no Rei e a chance de RE-RAISE de cada chefe.
+//  - ataques extras (roleta / cartas marcadas) na Dama e no Rei .
 // Pode rodar quantas vezes quiser: os ataques extras só entram se o chefe ainda não tiver nenhum
 // (o que você ajustar no Inspector não é sobrescrito).
 // Sem o Editor aberto: Unity.exe -batchmode -projectPath <proj> -executeMethod StoryContentSetup.Batch -quit
@@ -36,9 +36,8 @@ public static class StoryContentSetup
         config.SecretBoss.EditorSetSprite(ace);
 
         var bosses = config.Bosses;
-        if (bosses.Count > 0) bosses[0].EditorSetBonus(0.2f);
-        if (bosses.Count > 1) bosses[1].EditorSetBonus(0.35f, new BossAttack(BossAttackType.Roulette, 7, 8.5f));
-        if (bosses.Count > 2) bosses[2].EditorSetBonus(0.5f, new BossAttack(BossAttackType.MarkedCards, 3, 1f), new BossAttack(BossAttackType.Roulette, 9, 9.5f));
+        if (bosses.Count > 1) bosses[1].EditorSetBonus(new BossAttack(BossAttackType.Roulette, 7, 8.5f));
+        if (bosses.Count > 2) bosses[2].EditorSetBonus(new BossAttack(BossAttackType.MarkedCards, 3, 1f), new BossAttack(BossAttackType.Roulette, 9, 9.5f));
 
         EditorUtility.SetDirty(config);
         AssetDatabase.SaveAssets();

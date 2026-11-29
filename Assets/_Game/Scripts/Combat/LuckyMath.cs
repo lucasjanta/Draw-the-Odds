@@ -15,12 +15,9 @@ public struct HitResult
     public int bonusChips;   // ♦ Mina de Ouro: fichas por acerto
     public HintDirection hint;
     public bool defeated;
-    // Coringas e RAISE (preenchidos pelo BossController)
+    // Coringas (preenchidos pelo BossController)
     public bool nearMiss;     // Quase Lá: errou por 1 e bateu como crítico
     public bool marked;       // Carta Marcada: a carta virou o número exato
-    public int raise;         // 0 = normal · 1 = RAISE · 2 = CALL (aceitou o RE-RAISE)
-    public bool raiseWon;     // RAISE perto do número (dano multiplicado)
-    public int raiseBust;     // RAISE longe do número: dano que o PLAYER leva
     public bool firstLocked;  // Ás: acertou o 1º número (falta o 2º)
     public bool royalFlush;   // Ás: acertou os dois números em sequência
 }
@@ -94,23 +91,5 @@ public static class LuckyMath
             }
         }
         return r;
-    }
-
-    // ===================== RAISE / TRUCO =====================
-    public const int RaiseNear = 2;       // até 2 do número: o RAISE paga
-    public const int RaiseBustFrom = 6;   // 6 ou mais longe: o RAISE estoura (o player leva dano)
-    public static int RaiseMultiplier(int level) => level >= 2 ? 3 : 2; // RAISE x2 · CALL x3
-
-    // Aplica o RAISE num resultado já calculado.
-    public static void ApplyRaise(ref HitResult r, int level)
-    {
-        r.raise = level;
-        if (level <= 0) return;
-        if (r.distance <= RaiseNear && r.amount > 0)
-        {
-            r.raiseWon = true;
-            r.amount *= RaiseMultiplier(level);
-        }
-        else if (r.distance >= RaiseBustFrom) r.raiseBust = level; // RAISE: 1 de dano · CALL: 2
     }
 }

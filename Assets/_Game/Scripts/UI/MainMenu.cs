@@ -271,16 +271,15 @@ public class MainMenu : MonoBehaviour
                 $"Orbs {ops} stoppen die Zeit: {Y(N(GameKey.SlotA) + "/" + N(GameKey.SlotB))} ablegen, {Y("KLICK")} verschmelzen",
                 $"Le sfere {ops} fermano il tempo: {Y(N(GameKey.SlotA) + "/" + N(GameKey.SlotB))} metti, {Y("CLIC")} fondi");
 
-        // RAISE (truco) e coringas: uma linha só, para não lotar a tela
-        string raiseKey = touch ? W("GOLD CHIP", "FICHA DOURADA", "FICHA DORADA", "JETON DORÉ", "GOLDCHIP", "FICHA D'ORO") : N(GameKey.Raise);
-        string raise = W($"{Y(raiseKey)} {RaiseController.ButtonWord}: next card x2 if close, but hurts you if far (1 per fight)",
-                         $"{Y(raiseKey)} {RaiseController.ButtonWord}: próxima carta x2 se perto, mas machuca você se longe (1 por luta)",
-                         $"{Y(raiseKey)} {RaiseController.ButtonWord}: próxima carta x2 si está cerca, pero te daña si está lejos (1 por pelea)",
-                         $"{Y(raiseKey)} {RaiseController.ButtonWord} : carte suivante x2 si proche, te blesse si loin (1 par combat)",
-                         $"{Y(raiseKey)} {RaiseController.ButtonWord}: nächste Karte x2 wenn nah, verletzt dich wenn weit (1 pro Kampf)",
-                         $"{Y(raiseKey)} {RaiseController.ButtonWord}: prossima carta x2 se vicina, ti ferisce se lontana (1 per scontro)");
+        // Coringas: uma linha só, para não lotar a tela
+        string jokers = W($"{Y("JOKERS")}: pick 1 of 3 before each boss, up to 5 passive bonuses",
+                          $"{Y("CORINGAS")}: escolha 1 de 3 antes de cada chefe, até 5 bônus passivos",
+                          $"{Y("COMODINES")}: elige 1 de 3 antes de cada jefe, hasta 5 bonos pasivos",
+                          $"{Y("JOKERS")} : choisis 1 parmi 3 avant chaque boss, jusqu'à 5 bonus passifs",
+                          $"{Y("JOKER")}: wähle 1 von 3 vor jedem Boss, bis zu 5 passive Boni",
+                          $"{Y("JOLLY")}: scegli 1 di 3 prima di ogni boss, fino a 5 bonus passivi");
 
-        return controls + rules + "\n\n" + suits + "\n\n" + orbs + "\n" + raise;
+        return controls + rules + "\n\n" + suits + "\n\n" + orbs + "\n" + jokers;
     }
 
     // O texto de regras que antes ficava na tela de título.

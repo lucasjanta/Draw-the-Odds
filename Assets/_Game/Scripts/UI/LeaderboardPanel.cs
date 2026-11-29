@@ -284,8 +284,12 @@ public class LeaderboardPanel : MonoBehaviour
             if (e == null) continue;
             var jokers = e.JokerList();
             for (int k = 0; k < jokers.Count; k++)
-                JokerIcon.Create(slot, JokerCatalog.Get(jokers[k]), 12f)
-                    .Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(k * 14f, 0f), new Vector2(12f, 12f));
+            {
+                var def = JokerCatalog.Get(jokers[k]);
+                var icon = JokerIcon.Create(slot, def, 12f);
+                icon.Place(new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(k * 14f, 0f), new Vector2(12f, 12f));
+                JokerTooltip.Attach(icon, def); // mouse em cima = balão com o efeito
+            }
         }
     }
 

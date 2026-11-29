@@ -23,9 +23,9 @@ public class GameUI : MonoBehaviour
     public CardCurtain Curtain { get; private set; }
     public StoryDialog Story { get; private set; }
     public JokerPickPanel JokerPick { get; private set; }
-    public RaiseUi RaiseUi { get; private set; }
     public EndingPanel Ending { get; private set; }
     private TextMeshProUGUI bannerTitle, bannerSub, endTitle, endBody;
+    private TMP_FontAsset titleFont;
     private Coroutine bannerRoutine;
     private CanvasGroup promptGroup;
     private RectTransform promptRect;
@@ -70,6 +70,7 @@ public class GameUI : MonoBehaviour
         JokerBelt.Create(safe, gm); // coringas da run, embaixo do painel do player
         BossHUD.Create(safe, gm);
         BossHUD.Create(safe, gm, 1); // 2º painel: só aparece com os Valetes Gêmeos
+        QueenPhasePanel.Create(safe, gm); // Dama: o que a fase atual ganha (canto inferior direito)
         FusionPanel.Create(root, gm);
 
         // Banner central ("BOSS 1/3 — JACK")
@@ -93,7 +94,6 @@ public class GameUI : MonoBehaviour
         ui.victoryBoard = LeaderboardPanel.Create(root, "MAIN MENU", gm.BackToMainMenu);
         ui.endlessBoard = LeaderboardPanel.Create(root, "BACK", () => ui.endlessBoard.Hide());
         TouchControls.Create(root, gm);
-        ui.RaiseUi = RaiseUi.Create(root, gm);
         ui.mainMenu = MainMenu.Create(root, gm);
         ui.Difficulty = DifficultyPanel.Create(root);
         ui.JokerPick = JokerPickPanel.Create(root);
@@ -204,16 +204,27 @@ public class GameUI : MonoBehaviour
 
     public void ShowTitle(bool show) => mainMenu.Show(show);
 
-    public void ShowBanner(string subtitle, string title, float duration)
+    // plainFont = título na fonte normal (Silkscreen) em MAIÚSCULAS, em vez da Alagard.
+    // A Alagard não tem acentos: frases (boatos, conquistas) ou textos com acento usam a Silkscreen sozinhos.
+    public void ShowBanner(string subtitle, string title, float duration, bool plainFont = false)
     {
         if (bannerRoutine != null) StopCoroutine(bannerRoutine);
-        bannerRoutine = StartCoroutine(BannerRoutine(subtitle, title, duration));
+        bannerRoutine = StartCoroutine(BannerRoutine(subtitle, title, duration, plainFont || HasAccent(title)));
     }
 
-    private IEnumerator BannerRoutine(string subtitle, string title, float duration)
+    private static bool HasAccent(string s)
     {
+        if (string.IsNullOrEmpty(s)) return false;
+        foreach (char c in s) if (c > 127 && char.IsLetter(c)) return true;
+        return false;
+    }
+
+    private IEnumerator BannerRoutine(string subtitle, string title, float duration, bool plain)
+    {
+        if (titleFont == null) titleFont = bannerTitle.font; // fonte do título guardada na 1ª vez
+        bannerTitle.font = plain ? bannerSub.font : titleFont;
         bannerSub.text = subtitle;
-        bannerTitle.text = title;
+        bannerTitle.text = plain ? title.ToUpperInvariant() : title;
         var rt = (RectTransform)bannerGroup.transform;
         for (float t = 0f; t < 0.2f; t += Time.unscaledDeltaTime)
         {
@@ -270,7 +281,7 @@ public class GameUI : MonoBehaviour
         else
         {
             string boss = Loc.T(gm.CurrentBossData.DisplayName);
-            endBody.text = Loc.Pick($"The {gm.CurrentBossData.DisplayName} called your bluff.", $"O {boss} pagou pra ver o seu blefe.",
+            endBody.text = Loc.Pick($"The {gm.CurrentBossData.DisplayName} called your bluff.", $"{(gm.CurrentBossData.DisplayName == "QUEEN" ? "A" : "O")} {boss} pagou pra ver o seu blefe.",
                                     $"{boss} descubrió tu farol.", $"{boss} a démasqué ton bluff.",
                                     $"{boss} hat deinen Bluff durchschaut.", $"{boss} ha visto il tuo bluff.");
         }

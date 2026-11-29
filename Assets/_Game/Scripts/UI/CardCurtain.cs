@@ -45,7 +45,8 @@ public class CardCurtain : MonoBehaviour
         for (int r = 0; r < rows; r++)
             for (int c = 0; c < cols; c++)
             {
-                var img = UIFactory.Image("Card", transform, Color.white, config.CardBack);
+                // Cartas da cortina na cor do verso escolhido na taverna.
+                var img = UIFactory.Image("Card", transform, CardBacks.Tint, config.CardBack);
                 var outline = img.gameObject.AddComponent<Outline>(); // contorno preto
                 outline.effectColor = new Color(0.04f, 0.02f, 0.07f, 1f);
                 outline.effectDistance = new Vector2(2f, -2f);

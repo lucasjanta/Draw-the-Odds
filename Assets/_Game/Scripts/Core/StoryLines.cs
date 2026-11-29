@@ -69,8 +69,43 @@ public static class StoryLines
         new StoryLine(Loc.T("JACK") + " " + SuitInfo.Symbol(suit), SuitInfo.GetColor(suit), text, "jack_" + (int)suit);
     private static StoryLine Ace(string text) => new StoryLine(Loc.T("ACE"), AceColor, text, "ace");
 
-    // Cena pelo id (null = não existe).
+    // Todas as cenas (o menu Draw the Odds/Story/Export Dialogs To Asset usa).
+    public static IReadOnlyList<string> SceneIds => AllIds;
+
+    // Roteiro editável (Data/StoryScript.asset, ligado no GameConfig). O GameManager preenche no Awake.
+    public static StoryScript Script;
+
+    // Cena pelo id (null = não existe). O texto do StoryScript (editado no Inspector) tem prioridade.
     public static List<StoryLine> Get(string id)
+    {
+        var scene = Script != null && !string.IsNullOrEmpty(id) ? Script.Find(id) : null;
+        if (scene != null && scene.lines.Count > 0)
+        {
+            var list = new List<StoryLine>();
+            foreach (var l in scene.lines) list.Add(Speaker(l.speaker, l.Text));
+            return list;
+        }
+        return BuiltIn(id);
+    }
+
+    // Monta a fala a partir da chave de quem fala (a mesma do retrato).
+    private static StoryLine Speaker(string key, string text)
+    {
+        key = (key ?? "").Trim().ToLowerInvariant();
+        switch (key)
+        {
+            case "joker": return Joker(text);
+            case "jack": return Royal("JACK", text);
+            case "queen": return Royal("QUEEN", text);
+            case "king": return Royal("KING", text);
+            case "ace": return Ace(text);
+        }
+        if (key.StartsWith("jack_") && int.TryParse(key.Substring(5), out int s) && s >= 0 && s < 4) return JackOf((Suit)s, text);
+        return Narrator(text);
+    }
+
+    // Texto original escrito no código.
+    public static List<StoryLine> BuiltIn(string id)
     {
         switch (id)
         {
