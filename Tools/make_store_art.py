@@ -1,6 +1,8 @@
 # Gera o ícone (256x256) e as capas da página do jogo nos portais, a partir dos sprites do jogo:
 # 1360x850 (GamePix), 1920x1080 (paisagem), 800x1200 (retrato) e 800x800 (quadrada).
+# Também gera icon_1080.png (thumbnail quadrada 1080x1080, mesma arte do ícone).
 # Uso:  python Tools/make_store_art.py <pasta_com_frames_do_aventureiro> <pasta_de_saida>
+#       python Tools/make_store_art.py icons <pasta_de_saida>   (só os ícones)
 # Os frames do aventureiro saem do Aseprite:
 #   Aseprite.exe -b --frame-tag cast adventurer.aseprite --save-as adv_cast_{frame}.png
 import math
@@ -13,6 +15,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, "Assets", "_Game", "Art")
 FONTS = os.path.join(ROOT, "Assets", "_Game", "Fonts")
+# "icons" no lugar da pasta do aventureiro = gera só os ícones (não precisa dos frames)
 ADV_DIR = sys.argv[1]
 OUT = sys.argv[2]
 
@@ -190,34 +193,41 @@ def trail_of(img, start, end, steps, max_alpha=110):
 
 
 # ======================================================================================
-def make_icon():
-    S = 256
+def make_icon(S=256, name="icon_256.png"):
+    """Ícone quadrado. Em 256 os sprites ficam 2x; em tamanhos maiores tudo escala junto
+    (sprites com escala inteira, para a pixel art continuar nítida)."""
+    f = S / 256
+    k = max(2, round(2 * f))          # escala dos sprites (2 no ícone de 256, 8 no de 1080)
+    P = lambda v: v * f               # posição/tamanho proporcional ao ícone de 256
+    sh = lambda a, b: (round(a * f), round(b * f))
+
     img = radial((S, S), (S / 2, S * 0.42), S * 0.75, (92, 40, 140, 255), (16, 8, 30, 255))
-    img.alpha_composite(suit_pattern((S, S), 32, 2, (0, 0, 0, 70)))
+    img.alpha_composite(suit_pattern((S, S), 16 * k, k, (0, 0, 0, 70)))
     glow = radial((S, S), (S / 2, S * 0.45), S * 0.38, (255, 200, 90, 120), (255, 200, 90, 0))
     img.alpha_composite(glow)
 
-    jack = up(load("Cards", "Deck", "bosses_spades_0.png"), 2)
-    queen = up(load("Cards", "Deck", "bosses_hearts_1.png"), 2)
-    king = up(load("Cards", "Deck", "bosses_diamonds_2.png"), 2)
-    paste_shadowed(img, rot(jack, 18), 74, 124, (6, 8), 140, 4)
-    paste_shadowed(img, rot(king, -18), 182, 124, (6, 8), 140, 4)
-    paste_shadowed(img, queen, 128, 112, (6, 10), 170, 5)
+    jack = up(load("Cards", "Deck", "bosses_spades_0.png"), k)
+    queen = up(load("Cards", "Deck", "bosses_hearts_1.png"), k)
+    king = up(load("Cards", "Deck", "bosses_diamonds_2.png"), k)
+    paste_shadowed(img, rot(jack, 18), P(74), P(124), sh(6, 8), 140, round(4 * f))
+    paste_shadowed(img, rot(king, -18), P(182), P(124), sh(6, 8), 140, round(4 * f))
+    paste_shadowed(img, queen, P(128), P(112), sh(6, 10), 170, round(5 * f))
 
     # borda escura (vinheta) por baixo dos objetos da frente
     img.alpha_composite(radial((S, S), (S / 2, S / 2), S * 0.72, (0, 0, 0, 0), (0, 0, 0, 150)))
 
     # "?" grande: o número secreto
-    q = title("?", 16, 6, 4)
-    paste(img, q, 128, 192)
+    qs = round(6 * f)
+    q = title("?", 16, qs, max(4, round(4 * f)))
+    paste(img, q, P(128), P(192))
 
     # dado e fichas
-    die = rot(up(load("Cards", "DIE_06.png"), 1), 14)
-    paste_shadowed(img, die, 40, 210, (3, 4), 140, 3)
-    paste_shadowed(img, up(load("Chips", "chip_red.png"), 2), 220, 214, (3, 4), 140, 3)
-    paste_shadowed(img, up(load("Chips", "chip_blue.png"), 2), 206, 232, (3, 4), 140, 3)
+    die = rot(up(load("Cards", "DIE_06.png"), max(1, k // 2)), 14)
+    paste_shadowed(img, die, P(40), P(210), sh(3, 4), 140, round(3 * f))
+    paste_shadowed(img, up(load("Chips", "chip_red.png"), k), P(220), P(214), sh(3, 4), 140, round(3 * f))
+    paste_shadowed(img, up(load("Chips", "chip_blue.png"), k), P(206), P(232), sh(3, 4), 140, round(3 * f))
 
-    img.convert("RGB").save(os.path.join(OUT, "icon_256.png"))
+    img.convert("RGB").save(os.path.join(OUT, name))
 
 
 # ======================================================================================
@@ -430,7 +440,9 @@ def make_cover_sized(name, L):
 
 os.makedirs(OUT, exist_ok=True)
 make_icon()
-make_cover()
-for name, layout in LAYOUTS.items():
-    make_cover_sized(name, layout)
+make_icon(1080, "icon_1080.png")
+if ADV_DIR != "icons":
+    make_cover()
+    for name, layout in LAYOUTS.items():
+        make_cover_sized(name, layout)
 print("ok")
