@@ -80,6 +80,9 @@ public class BossData
     [Header("Música (intro toca 1x e emenda no loop)")]
     [SerializeField] private AudioClip musicIntro;
     [SerializeField] private AudioClip musicLoop;
+    // Build da CrazyGames: os clipes acima ficam vazios e a música chega depois pelo nome (StreamedMusic).
+    [SerializeField, HideInInspector] private string musicIntroName;
+    [SerializeField, HideInInspector] private string musicLoopName;
 
     [Header("Fase")]
     [SerializeField] private int layoutIndex;
@@ -161,6 +164,7 @@ public class BossData
 
     // Usado só nos valores padrão do GameConfig: BossData("QUEEN", ...).Combo(0.3f)
     public BossData Combo(float chance) { comboChance = chance; chainChance = chance * 0.4f; return this; }
+    public BossData Chain(float chance) { chainChance = chance; return this; }
 
     // Valores padrão dos dados (velocidade extra, cor do rastro, versão perigosa)
     public BossData Dice(float speedMultiplier, Color trail, bool dangerous)
@@ -199,8 +203,21 @@ public class BossData
         if (bonusAttacks == null || bonusAttacks.Length == 0) bonusAttacks = bonus;
     }
     public int LayoutIndex => layoutIndex;
-    public AudioClip MusicIntro => musicIntro;
-    public AudioClip MusicLoop => musicLoop;
+    public AudioClip MusicIntro => musicIntro != null ? musicIntro : StreamedMusic.Get(musicIntroName);
+    public AudioClip MusicLoop => musicLoop != null ? musicLoop : StreamedMusic.Get(musicLoopName);
+
+#if UNITY_EDITOR
+    // Usado só pelo PortalBuild: troca os clipes pelos nomes (a música sai do download inicial).
+    public void DeferMusic()
+    {
+        if (musicIntro != null) musicIntroName = musicIntro.name;
+        if (musicLoop != null) musicLoopName = musicLoop.name;
+        musicIntro = null;
+        musicLoop = null;
+    }
+    public AudioClip RawMusicIntro => musicIntro;
+    public AudioClip RawMusicLoop => musicLoop;
+#endif
     public Color BackgroundColor => backgroundColor;
     public Color PlatformColor => platformColor;
 

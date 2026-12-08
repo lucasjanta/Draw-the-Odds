@@ -177,6 +177,72 @@ public static class Fx
         }
     }
 
+    private static Sprite diamond;
+
+    // Losango de Ouros em pixel art (7×7 com contorno), tingível. Usado no anel da Dama de Ouros.
+    public static Sprite Diamond
+    {
+        get
+        {
+            if (diamond != null) return diamond;
+            diamond = MaskSprite(new[] { "...1...", "..111..", ".11111.", "1111111", ".11111.", "..111..", "...1..." });
+            return diamond;
+        }
+    }
+
+    private static Sprite softRing;
+
+    // Anel de luz em degradê (forte numa faixa perto da borda e sumindo dos dois lados). Mesmo tamanho
+    // do Ring (2 u de largura), então as escalas são as mesmas. Bilinear: é brilho, não pixel art.
+    public static Sprite SoftRing
+    {
+        get
+        {
+            if (softRing != null) return softRing;
+            const int size = 64;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            float c = size / 2f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float k = Mathf.Sqrt((x + 0.5f - c) * (x + 0.5f - c) + (y + 0.5f - c) * (y + 0.5f - c)) / c;
+                    float d = (k - 0.88f) / (k < 0.88f ? 0.12f : 0.07f); // mais macio para dentro
+                    float a = Mathf.Exp(-d * d * 2.2f);
+                    if (k >= 1f) a = 0f;
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            tex.Apply();
+            softRing = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
+            return softRing;
+        }
+    }
+
+    private static Sprite dangerDisc;
+
+    // Zona de perigo (Cartas Marcadas do Rei): disco em degradê, quase transparente no meio e forte
+    // perto da borda, com a borda externa suavizada. Filtro bilinear (é luz, não pixel art).
+    public static Sprite DangerDisc
+    {
+        get
+        {
+            if (dangerDisc != null) return dangerDisc;
+            const int size = 64;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            float c = size / 2f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float k = Mathf.Sqrt((x + 0.5f - c) * (x + 0.5f - c) + (y + 0.5f - c) * (y + 0.5f - c)) / c;
+                    float a = k >= 1f ? 0f : 0.12f + 0.88f * Mathf.Pow(k, 2.4f); // cresce em direção à borda
+                    if (k > 0.9f) a *= Mathf.Clamp01((1f - k) / 0.1f);              // borda macia
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                }
+            tex.Apply();
+            dangerDisc = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 16f);
+            return dangerDisc;
+        }
+    }
+
     // Cria um sprite a partir de uma máscara de texto, com 1 px de contorno preto em volta (8 vizinhos).
     private static Sprite MaskSprite(string[] mask)
     {

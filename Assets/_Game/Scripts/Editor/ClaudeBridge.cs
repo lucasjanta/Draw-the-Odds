@@ -96,8 +96,14 @@ public static class ClaudeBridge
                 EditorApplication.isPlaying = false;
                 return "ok";
             case "shot":
-                ScreenCapture.CaptureScreenshot(arg);
+            {
+                // "shot arquivo.png 2" → 2 = superSize (print em resolução maior)
+                var cut = arg.LastIndexOf(' ');
+                if (cut > 0 && int.TryParse(arg.Substring(cut + 1), out int super))
+                    ScreenCapture.CaptureScreenshot(arg.Substring(0, cut), super);
+                else ScreenCapture.CaptureScreenshot(arg);
                 return "ok";
+            }
             case "save":
                 EditorSceneManager.SaveOpenScenes();
                 return "ok";

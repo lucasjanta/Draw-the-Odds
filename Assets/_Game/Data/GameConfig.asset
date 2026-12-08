@@ -1386,7 +1386,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 609a807d14fbad244a3c238ae9ca77f6, type: 3}
     - {fileID: 21300000, guid: 2fbe79af51b3cf24294c586d33820aff, type: 3}
     spriteScale: 1
-    maxHp: 16
+    maxHp: 22
     minNumber: 1
     maxNumber: 13
     rerollAtHalfHp: 0
@@ -1447,7 +1447,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 609a807d14fbad244a3c238ae9ca77f6, type: 3}
     - {fileID: 21300000, guid: 2fbe79af51b3cf24294c586d33820aff, type: 3}
     spriteScale: 1
-    maxHp: 9
+    maxHp: 16
     minNumber: 1
     maxNumber: 13
     rerollAtHalfHp: 0
@@ -1508,7 +1508,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 609a807d14fbad244a3c238ae9ca77f6, type: 3}
     - {fileID: 21300000, guid: 2fbe79af51b3cf24294c586d33820aff, type: 3}
     spriteScale: 1
-    maxHp: 18
+    maxHp: 32
     minNumber: 1
     maxNumber: 16
     rerollAtHalfHp: 0
@@ -1518,7 +1518,7 @@ MonoBehaviour:
     telegraphTime: 0.92
     enrage: 0.3
     comboChance: 0.2
-    chainChance: 0.080000006
+    chainChance: 0.1
     diceSpeedMultiplier: 1.06
     diceTrailColor: {r: 0.54901963, g: 0.65882355, b: 1, a: 1}
     dangerousDice: 0
@@ -1572,17 +1572,17 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 3d6b09efc955e1246aa0c294ba1b7d04, type: 3}
     - {fileID: 21300000, guid: fdfa3300b008a5e4d92818c9da3b1a6b, type: 3}
     spriteScale: 1
-    maxHp: 10
+    maxHp: 20
     minNumber: 1
     maxNumber: 20
     rerollAtHalfHp: 0
     rerollEverySeconds: 0
     moveSpeed: 5
-    idleTime: 1.55
+    idleTime: 1.45
     telegraphTime: 0.9
     enrage: 0.3
-    comboChance: 0.3
-    chainChance: 0.12
+    comboChance: 0.35
+    chainChance: 0.2
     diceSpeedMultiplier: 1.08
     diceTrailColor: {r: 1, g: 0.43137255, b: 0.78039217, a: 1}
     dangerousDice: 0
@@ -1636,7 +1636,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 686e4b832b5becb4a905c70a65ae05c9, type: 3}
     - {fileID: 21300000, guid: c5b847955fc65394d90f5d3bb0d59de7, type: 3}
     spriteScale: 1
-    maxHp: 28
+    maxHp: 40
     minNumber: 1
     maxNumber: 26
     rerollAtHalfHp: 0
@@ -1646,7 +1646,7 @@ MonoBehaviour:
     telegraphTime: 0.9
     enrage: 0.5
     comboChance: 0.5
-    chainChance: 0.2
+    chainChance: 0.3
     diceSpeedMultiplier: 1.15
     diceTrailColor: {r: 1, g: 0.1882353, b: 0.1882353, a: 1}
     dangerousDice: 1
@@ -1704,7 +1704,7 @@ MonoBehaviour:
     - {fileID: 0}
     - {fileID: 0}
     spriteScale: 1
-    maxHp: 36
+    maxHp: 80
     minNumber: 1
     maxNumber: 13
     rerollAtHalfHp: 0
@@ -1714,7 +1714,7 @@ MonoBehaviour:
     telegraphTime: 0.85
     enrage: 0.5
     comboChance: 0.45
-    chainChance: 0.17999999
+    chainChance: 0.2
     diceSpeedMultiplier: 1.15
     diceTrailColor: {r: 0.29803923, g: 1, b: 0.6039216, a: 1}
     dangerousDice: 1

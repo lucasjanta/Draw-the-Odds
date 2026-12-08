@@ -268,7 +268,7 @@ public class PlayerController : MonoBehaviour
     public void ApplyHorizontalMovement()
     {
         if (Time.time < knockbackUntil) return; // empurrado: deixa a física levar
-        float x = MoveInput.x * moveSpeed;
+        float x = MoveInput.x * moveSpeed * Jokers.MoveSpeedMultiplier; // coringa Botas Ligeiras
         float y = Mathf.Max(Body.linearVelocity.y, -maxFallSpeed); // limita a velocidade de queda
         Body.linearVelocity = new Vector2(x, y);
     }

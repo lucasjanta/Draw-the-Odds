@@ -16,6 +16,12 @@ public static class VirtualInput
     private const string PrefKey = "dto_touch";
 
     public static Vector2 Move { get; set; }
+    // Debug: segura o direcional (ex.: call VirtualInput.DebugMove 1 · "-1" · "0" solta). Testa a velocidade.
+    public static string DebugMove(string x)
+    {
+        Move = new Vector2(float.Parse(x, System.Globalization.CultureInfo.InvariantCulture), 0f);
+        return "move " + Move.x;
+    }
     public static bool JumpHeld { get; set; }
     private static bool jumpPressed, dashPressed;
 

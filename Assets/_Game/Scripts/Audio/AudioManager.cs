@@ -22,6 +22,10 @@ public class AudioManager : MonoBehaviour
     private AudioSource[] longSfx;
     private int nextVoice;
     private Coroutine musicFade;
+    private AudioClip requestedLoop; // última música pedida (null = silêncio)
+
+    // Tem música pedida agora? (false = silêncio, ex.: a música da luta ainda está baixando)
+    public static bool HasMusic => instance != null && instance.requestedLoop != null;
     private readonly float[] volumes = new float[4];
 
     // Equalização: ganho de cada clipe (0..1) + reforço fixo em dB nos grupos SFX e UI.
@@ -210,6 +214,7 @@ public class AudioManager : MonoBehaviour
     public static void Music(AudioClip introClip, AudioClip loopClip, float fadeSeconds = 1f)
     {
         var self = Instance;
+        self.requestedLoop = loopClip;
         if (self.music.clip == loopClip && loopClip != null && (self.music.isPlaying || self.intro.isPlaying)) return;
         if (self.musicFade != null) self.StopCoroutine(self.musicFade);
         self.musicFade = self.StartCoroutine(self.FadeTo(introClip, loopClip, fadeSeconds));
@@ -244,6 +249,23 @@ public class AudioManager : MonoBehaviour
             yield break;
         }
 #endif
+        if (introClip != null && introClip.loadState != AudioDataLoadState.Loaded)
+        {
+            // Dá até 3 s para o áudio da intro carregar antes de desistir do agendamento exato.
+            introClip.LoadAudioData();
+            for (float t = 0f; t < 3f && introClip.loadState == AudioDataLoadState.Loading; t += Time.unscaledDeltaTime)
+                yield return null;
+            if (music.clip != loopClip) yield break; // trocou de música enquanto esperava
+        }
+        if (introClip != null && (introClip.samples <= 0 || introClip.loadState != AudioDataLoadState.Loaded))
+        {
+            // Intro ainda sem duração (ex.: música baixada depois na build da CrazyGames, que o navegador
+            // ainda está decodificando): agendar o loop pela duração faria ele começar JUNTO com a intro.
+            // Toca a intro e só começa o loop quando ela termina de verdade.
+            yield return PlayIntroThenLoop(introClip);
+            musicFade = null;
+            yield break;
+        }
         if (introClip != null)
         {
             // Agenda a intro e o loop no relógio do áudio: o loop começa exatamente quando a intro acaba.

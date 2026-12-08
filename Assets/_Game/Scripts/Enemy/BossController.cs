@@ -295,23 +295,77 @@ public class BossController : MonoBehaviour
         }
     }
 
-    // Dama de Ouros: anel em volta dela que vai "enchendo" até a próxima embaralhada (pulsa no fim).
+    // Dama de Ouros (29/11): contagem da embaralhada NA FRENTE dela. Anel fino e translúcido que fecha
+    // até a próxima troca + 4 losangos de Ouros girando nele, cada vez mais rápido; no fim tudo pisca
+    // e esquenta para branco. Fica bem transparente para não esconder a carta da Dama.
+    private SpriteRenderer[] shuffleGems, shuffleGemGlows;
+    private float shuffleSpin, shuffleSparkTimer;
+
     private void ShowShuffleRing(Color c)
     {
         if (shuffleRing == null)
         {
-            shuffleRing = Fx.MakeSprite("ShuffleRing", Fx.Ring, transform.position, c, 38, transform);
+            shuffleRing = Fx.MakeSprite("ShuffleRing", Fx.Ring, transform.position, c, 46, transform);
+            shuffleGems = new SpriteRenderer[4];
+            shuffleGemGlows = new SpriteRenderer[4];
+            for (int i = 0; i < shuffleGems.Length; i++)
+            {
+                // brilho macio atrás de cada losango (luz, não pixel art)
+                shuffleGemGlows[i] = Fx.MakeSprite("ShuffleGemGlow", Fx.OrbGlow, transform.position, c, 45, transform);
+                shuffleGemGlows[i].transform.localScale = Vector3.one * 0.45f;
+                shuffleGems[i] = Fx.MakeSprite("ShuffleGem", Fx.Diamond, transform.position, c, 47, transform);
+                shuffleGems[i].transform.localScale = Vector3.one * 2f;
+            }
         }
         float k = ShuffleProgress;
-        float pulse = k > 0.8f ? 1f + 0.12f * Mathf.Sin(Time.time * 25f) : 1f;
-        shuffleRing.transform.localPosition = visual.localPosition;
-        shuffleRing.transform.localScale = Vector3.one * Mathf.Lerp(3.4f, 1.6f, k) * pulse;
-        shuffleRing.color = new Color(c.r, c.g, c.b, Mathf.Lerp(0.2f, 0.85f, k));
+        bool hot = k > 0.8f;
+        float pulse = hot ? 1f + 0.1f * Mathf.Sin(Time.time * 25f) : 1f;
+        // Cor clara (dourado de Ouros puxado para o branco): no fundo escuro não vira "marrom"
+        Color gold = Color.Lerp(c, new Color(1f, 0.93f, 0.6f), 0.45f);
+        Color tint = Color.Lerp(gold, Color.white, hot ? 0.5f + 0.5f * Mathf.Sin(Time.time * 25f) : k * 0.3f);
+        float width = Mathf.Lerp(3.4f, 1.7f, k) * pulse; // escala do anel (o sprite tem 2 u)
+        Vector3 center = visual.localPosition;
+        shuffleRing.transform.localPosition = center;
+        shuffleRing.transform.localScale = Vector3.one * width;
+        shuffleRing.color = new Color(tint.r, tint.g, tint.b, Mathf.Lerp(0.15f, 0.4f, k));
+
+        // Losangos girando no anel (gira mais rápido perto da troca)
+        shuffleSpin += Time.deltaTime * Mathf.Lerp(1.2f, 7f, k * k);
+        float r = width; // raio em unidades = metade da largura (2 u × escala / 2)
+        for (int i = 0; i < shuffleGems.Length; i++)
+        {
+            float ang = shuffleSpin + i * Mathf.PI * 0.5f;
+            var off = new Vector3(Mathf.Cos(ang) * r, Mathf.Sin(ang) * r, 0f);
+            off.x = Mathf.Round(off.x * 16f) / 16f; // de pixel em pixel
+            off.y = Mathf.Round(off.y * 16f) / 16f;
+            shuffleGems[i].transform.localPosition = center + off;
+            shuffleGems[i].color = new Color(tint.r, tint.g, tint.b, 0.95f);
+            shuffleGemGlows[i].transform.localPosition = center + off;
+            shuffleGemGlows[i].color = new Color(gold.r, gold.g, gold.b, Mathf.Lerp(0.3f, 0.6f, k));
+        }
+
+        // Faíscas: os losangos deixam um rastro brilhante (mais denso perto da troca)
+        shuffleSparkTimer -= Time.deltaTime;
+        if (shuffleSparkTimer <= 0f)
+        {
+            shuffleSparkTimer = Mathf.Lerp(0.1f, 0.03f, k);
+            var gem = shuffleGems[UnityEngine.Random.Range(0, shuffleGems.Length)].transform;
+            var spark = Fx.MakeSprite("ShuffleSpark", Fx.Pixel, gem.position, Color.white, 46);
+            spark.transform.localScale = Vector3.one * UnityEngine.Random.Range(1f, 2f) / 16f;
+            spark.gameObject.AddComponent<TrailEmber>().Init(0.4f, Color.white, new Color(c.r, c.g, c.b, 0f),
+                (Vector2)(gem.position - transform.position).normalized * 0.8f);
+        }
     }
 
     private void HideShuffleRing()
     {
         if (shuffleRing != null) { Destroy(shuffleRing.gameObject); shuffleRing = null; }
+        if (shuffleGems != null)
+        {
+            foreach (var g in shuffleGems) if (g != null) Destroy(g.gameObject);
+            foreach (var g in shuffleGemGlows) if (g != null) Destroy(g.gameObject);
+            shuffleGems = shuffleGemGlows = null;
+        }
     }
 
     private void Update()
@@ -833,7 +887,7 @@ public class BossController : MonoBehaviour
     }
 
     // Cartas Marcadas: cartas caem nos andares (uma sempre perto do player), piscam e explodem.
-    private static readonly Color MarkedDanger = new Color32(0xFF, 0xD4, 0x47, 0xFF);
+    private readonly List<MarkedBomb> bombs = new List<MarkedBomb>(); // cartas-bomba no chão (apagam se o chefe morrer)
     private const float MarkedRadius = 1.9f;
 
     private IEnumerator MarkedCards(int count)
@@ -855,52 +909,30 @@ public class BossController : MonoBehaviour
             if (far) spots.Add(p);
         }
 
-        // As cartas voam do chefe até o lugar (girando) e o círculo mostra a área da explosão
-        var cards = new List<SpriteRenderer>();
-        var group = new List<Warning>();
+        // As cartas-bomba voam do chefe até o lugar e mostram a área da explosão (MarkedBomb cuida do visual)
+        const float fuse = 1.25f;
+        var group = new List<MarkedBomb>();
         foreach (var p in spots)
         {
-            var card = Fx.MakeSprite("MarkedCard", config.CardBack, transform.position, new Color(1f, 0.85f, 0.4f), 70);
-            card.transform.localScale = Vector3.one * 0.3f;
-            cards.Add(card);
-            StartCoroutine(DropCard(card.transform, p));
-            var zone = Fx.MakeSprite("MarkedZone", Fx.Circle, p, new Color(1f, 0.83f, 0.28f, 0f), -40);
-            zone.transform.localScale = Vector3.one * MarkedRadius * 2f / Mathf.Max(0.01f, Fx.Circle.bounds.size.x);
-            var w = new Warning { sr = zone, color = MarkedDanger, basePos = p, stripe = true };
-            group.Add(w);
-            warnings.Add(w);
+            var bomb = MarkedBomb.Create(config.CardBack, transform.position, p, MarkedRadius, fuse);
+            group.Add(bomb);
+            bombs.Add(bomb);
         }
         AudioManager.Sfx(config.SfxThrow, 0.7f, 0.05f, 0.8f);
-        yield return BlinkWarnings(group, 1.25f);
+        yield return new WaitForSeconds(fuse);
 
-        foreach (var card in cards)
+        foreach (var bomb in group)
         {
-            if (card == null) continue;
-            Vector2 p = card.transform.position;
-            Fx.Burst(p, MarkedDanger, 16, 10f, 0.35f);
-            Fx.Burst(p, Color.white, 8, 6f, 0.25f);
-            var boom = Fx.MakeSprite("MarkedBoom", Fx.Ring, p, MarkedDanger, 150);
-            boom.gameObject.AddComponent<ShockRing>().Init(MarkedRadius * 2.2f, 0.3f, 1f);
+            if (bomb == null) continue;
+            Vector2 p = bomb.Position;
+            bomb.Explode();
+            bombs.Remove(bomb);
             Vector2 body = (Vector2)player.transform.position + Vector2.up * 0.85f;
             if (Vector2.Distance(body, p) <= MarkedRadius) player.Damage(1, p);
-            Destroy(card.gameObject);
         }
         AudioManager.Sfx(config.SfxBossDashImpact, 0.7f, 0.05f, 1.2f);
         Fx.Shake(0.35f, 0.2f);
         yield return new WaitForSeconds(0.4f);
-    }
-
-    private IEnumerator DropCard(Transform card, Vector2 target)
-    {
-        Vector2 start = card.position;
-        for (float t = 0f; t < 0.4f && card != null; t += Time.deltaTime)
-        {
-            float k = t / 0.4f;
-            card.position = Vector2.Lerp(start, target, k) + Vector2.up * Mathf.Sin(k * Mathf.PI) * 2f;
-            card.rotation = Quaternion.Euler(0f, 0f, k * 720f);
-            yield return null;
-        }
-        if (card != null) { card.position = target; card.rotation = Quaternion.identity; }
     }
 
     // Debug: força o ataque dos coringas (call GameManager.DebugJokers).
@@ -966,6 +998,8 @@ public class BossController : MonoBehaviour
     {
         foreach (var w in warnings) if (w.sr != null) Destroy(w.sr.gameObject);
         warnings.Clear();
+        foreach (var b in bombs) if (b != null) b.Defuse();
+        bombs.Clear();
     }
 
     // ===================== Dano =====================

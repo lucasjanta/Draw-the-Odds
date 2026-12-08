@@ -3,6 +3,9 @@ using UnityEngine;
 // Onda de choque: anel achatado (perspectiva de chão) que cresce rápido e some.
 public class ShockRing : MonoBehaviour
 {
+    // Só debug (GameManager.DebugSlow): segue a câmera lenta para dar para fotografar.
+    public static bool DebugScaledTime;
+
     private float maxWidth, duration, t, flatten = 0.3f;
     private SpriteRenderer sr;
     private Color baseColor;
@@ -20,7 +23,7 @@ public class ShockRing : MonoBehaviour
 
     private void Update()
     {
-        t += Time.unscaledDeltaTime; // tempo real: continua no hit-stop
+        t += DebugScaledTime ? Time.deltaTime : Time.unscaledDeltaTime; // tempo real: continua no hit-stop
         Apply(t / duration);
         if (t >= duration) Destroy(gameObject);
     }

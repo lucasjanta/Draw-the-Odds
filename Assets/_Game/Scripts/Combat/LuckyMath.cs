@@ -41,7 +41,7 @@ public static class LuckyMath
     }
 
     // Todos os naipes dão o mesmo dano. Os bônus vêm dos coringas:
-    // ♠ x1,5 / x2 (Espada Afiada / Real) · ♣ +1 / +2 (Trevo / 4 Folhas) · Tudo ou Nada +1 · Ás no Bolso +3 no crítico.
+    // ♠ x1,5 / x2 (Espada Afiada / Real) · ♣ +1 / +2 (Trevo / 4 Folhas) · Tudo ou Nada +1 · Ás no Bolso +2 no crítico.
     public static float SuitMultiplier(Suit suit) => suit == Suit.Spades ? Jokers.SpadeMultiplier : 1f;
 
     public static int FinalDamage(int baseDamage, Suit suit, bool critical = false)

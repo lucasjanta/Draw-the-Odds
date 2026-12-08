@@ -39,7 +39,11 @@ public class PortalRunner : MonoBehaviour
 
         // Avisa o portal se o jogador está jogando de verdade (luta rolando, sem pausa, sem anúncio).
         var gm = GameManager.Instance;
-        Portal.SetGameplay(gm != null && gm.State == GameManager.GameState.Playing && !GameTime.Paused && !Portal.AdPlaying);
+        bool playing = gm != null && gm.State == GameManager.GameState.Playing && !GameTime.Paused && !Portal.AdPlaying;
+        Portal.SetGameplay(playing);
+        // Build da CrazyGames: as músicas de luta baixam só depois do 1º gameplayStart (não contam no
+        // download inicial). Nas outras builds a lista é vazia e não faz nada.
+        if (playing && gm.Config != null) StreamedMusic.Begin(this, gm.Config.StreamedMusicBundles);
 
         bool shouldMute = Portal.ShouldMute;
         if (shouldMute == muted) return;

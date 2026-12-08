@@ -5,7 +5,8 @@ using UnityEngine;
 // A ordem do enum importa: cada um vira um bit no save (ProgressSave) e um número no ranking. Só adicione no FIM.
 public enum JokerId
 {
-    SharpSword, GoldenHeart, LoadedDie, RabbitFoot, LuckyChip, BigHand, StoppedClock, WildCard, NearMiss, MarkedCard,
+    // 30/11: SwiftBoots ocupa o número da antiga Carta Curinga (WildCard), que foi removida.
+    SharpSword, GoldenHeart, LoadedDie, RabbitFoot, LuckyChip, BigHand, StoppedClock, SwiftBoots, NearMiss, MarkedCard,
     // 27/11: bônus de naipe viraram coringas + evoluções
     Clover, GoldPurse, PiggyBank, AllIn, PocketAce,
     RoyalSword, LionHeart, GoldMine, FourLeaf, HawkEye,
@@ -70,10 +71,11 @@ public static class JokerCatalog
             new[] { "STOPPED CLOCK", "RELÓGIO PARADO", "RELOJ PARADO", "HORLOGE ARRÊTÉE", "STEHENDE UHR", "OROLOGIO FERMO" },
             new[] { "Merge: +5 s and shows the result", "Fusão: +5 s e mostra o resultado", "Fusión: +5 s y muestra el resultado",
                     "Fusion : +5 s et montre le résultat", "Fusion: +5 s und zeigt das Ergebnis", "Fusione: +5 s e mostra il risultato" }),
-        D(JokerId.WildCard, 60, new Color32(0xFF, 0x6E, 0xC7, 0xFF), "J",
-            new[] { "WILD CARD", "CARTA CURINGA", "CARTA COMODÍN", "CARTE JOKER", "WILDE KARTE", "CARTA JOLLY" },
-            new[] { "Merges never fail", "Fusão nunca falha", "La fusión nunca falla",
-                    "La fusion n'échoue jamais", "Fusion klappt immer", "La fusione non fallisce mai" }).Unlock(JokerUnlock.Merges, 20),
+        // 30/11: Botas Ligeiras (andar 25% mais rápido) no lugar da Carta Curinga (a fusão já não falhava de verdade)
+        D(JokerId.SwiftBoots, 60, new Color32(0xB8, 0xF0, 0x4A, 0xFF), "»»",
+            new[] { "SWIFT BOOTS", "BOTAS LIGEIRAS", "BOTAS VELOCES", "BOTTES AGILES", "FLINKE STIEFEL", "STIVALI SVELTI" },
+            new[] { "Move 25% faster", "Anda 25% mais rápido", "Te mueves 25% más rápido",
+                    "Déplacement 25% plus rapide", "25% schneller laufen", "Ti muovi il 25% più veloce" }),
         D(JokerId.NearMiss, 80, new Color32(0xFF, 0x8A, 0x3D, 0xFF), "±",
             new[] { "NEAR MISS", "QUASE LÁ", "CASI", "PRESQUE", "KNAPP DANEBEN", "QUASI" },
             new[] { "Off by 1 hits like a critical", "Errar por 1 bate como crítico", "Fallar por 1 golpea como crítico",
@@ -102,8 +104,8 @@ public static class JokerCatalog
                     "+1 dégât à chaque coup, -3 PV max", "+1 Schaden pro Treffer, -3 max. LP", "+1 danno a ogni colpo, -3 vita max" }).Unlock(JokerUnlock.LastHp),
         D(JokerId.PocketAce, 90, new Color32(0x4C, 0xFF, 0x9A, 0xFF), "A+",
             new[] { "POCKET ACE", "ÁS NO BOLSO", "AS EN EL BOLSILLO", "AS DE POCHE", "ASS IN DER TASCHE", "ASSO IN TASCA" },
-            new[] { "Criticals deal +3 damage", "Críticos dão +3 de dano", "Los críticos hacen +3 de daño",
-                    "Les critiques font +3 dégâts", "Kritische Treffer +3 Schaden", "I critici fanno +3 danni" }).Unlock(JokerUnlock.Criticals, 25),
+            new[] { "Criticals deal +2 damage", "Críticos dão +2 de dano", "Los críticos hacen +2 de daño",
+                    "Les critiques font +2 dégâts", "Kritische Treffer +2 Schaden", "I critici fanno +2 danni" }).Unlock(JokerUnlock.Criticals, 25),
 
         // Evoluções (aparecem na escolha só com o coringa de origem no cinto)
         D(JokerId.RoyalSword, 75, new Color32(0x9C, 0xB4, 0xFF, 0xFF), "♠♠",

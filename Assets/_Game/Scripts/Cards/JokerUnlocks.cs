@@ -6,8 +6,8 @@ using UnityEngine;
 public enum JokerUnlock { None, Merges, Criticals, LastHp, BeatKing }
 
 // Coringas liberados na jogatina (28/11):
-//  - Carta Curinga (fusão nunca falha): fundir 20 cartas no total;
-//  - Ás no Bolso (crítico +3): 25 críticos no total;
+//  - (Carta Curinga, liberada com 20 fusões, foi removida em 30/11; JokerUnlock.Merges ficou sem uso)
+//  - Ás no Bolso (crítico +2): 25 críticos no total;
 //  - Tudo ou Nada (+1 dano, -3 vida): vencer um chefe com 1 de vida;
 //  - Carta Marcada (1ª carta exata): vencer o Rei.
 // Os contadores ficam salvos no PlayerPrefs. O GameManager chama Check quando um chefe cai

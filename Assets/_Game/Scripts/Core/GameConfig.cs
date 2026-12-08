@@ -138,6 +138,9 @@ public class GameConfig : ScriptableObject
     [SerializeField] private AudioClip menuMusicIntro;   // toca 1x, depois emenda no loop
     [SerializeField] private AudioClip menuMusic;        // loop (menu e tutorial)
     [SerializeField] private AudioClip gameMusic;        // loop reserva (chefe sem música própria)
+    // Build da CrazyGames: músicas de luta baixadas depois (StreamedMusic). Vazio nas outras builds.
+    [SerializeField, HideInInspector] private string gameMusicName;
+    [SerializeField, HideInInspector] private List<string> streamedMusicBundles = new List<string>();
     [SerializeField] private AudioClip sfxThrow;
     [SerializeField] private AudioClip sfxHit;          // acerto com dano
     [SerializeField] private AudioClip sfxMiss;         // acerto sem dano (longe do número)
@@ -208,7 +211,22 @@ public class GameConfig : ScriptableObject
     public AudioClip SfxNewHand => sfxNewHand;
     public AudioClip SfxDiceShake => sfxDiceShake;
     public AudioClip SfxVictory => sfxVictory;
-    public AudioClip GameMusic => gameMusic;
+    public AudioClip GameMusic => gameMusic != null ? gameMusic : StreamedMusic.Get(gameMusicName);
+    public IList<string> StreamedMusicBundles => streamedMusicBundles;
+
+#if UNITY_EDITOR
+    // Usado só pelo PortalBuild (build da CrazyGames): tira as músicas de luta do download inicial.
+    public AudioClip RawGameMusic => gameMusic;
+    public void DeferMusic(List<string> bundles)
+    {
+        if (gameMusic != null) gameMusicName = gameMusic.name;
+        gameMusic = null;
+        foreach (var b in bosses) b.DeferMusic();
+        secretBoss.DeferMusic();
+        tutorialBoss.DeferMusic();
+        streamedMusicBundles = bundles;
+    }
+#endif
     public AudioClip SfxThrow => sfxThrow;
     public AudioClip SfxHit => sfxHit;
     public AudioClip SfxMiss => sfxMiss;

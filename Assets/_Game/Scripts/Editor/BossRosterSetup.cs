@@ -39,13 +39,13 @@ public static class BossRosterSetup
 
         // 1. Valete de Paus: o mesmo de antes, mas sempre ♣
         jack.Identity("JACK", "JACK", "boss0", 0, 0, 15, false).SuitRule(BossSuitMode.Fixed, Suit.Clubs);
-        jack.EditorSetHp(16); // 28/11: um pouco mais de vida
+        jack.EditorSetHp(22); // 29/11: tabela CHEFES.md
 
         // 2. Gêmeos: dois Valetes (♥ e ♦), menos vida cada, ataques mais espaçados
         var twins = jack.Clone()
             .Identity("JACK", "TWIN JACKS", "twins", -1, 0, 20, false)
             .SuitRule(BossSuitMode.Fixed, Suit.Hearts, true, Suit.Diamonds)
-            .Stats(9, 1, 13, 2.9f, 1.05f, 5f, 0f, false, 0f)
+            .Stats(16, 1, 13, 2.9f, 1.05f, 5f, 0f, false, 0f)
             .Faces(A(Volley, 2, 11f), A(Volley, 3, 11.5f), A(Rain, 3, 18f), A(Jokers, 1, 18f), A(Volley, 3, 12f), A(Rain, 4, 19f))
             .Stage(2, new Color32(0x26, 0x0C, 0x18, 0xFF), new Color32(0x8A, 0x23, 0x40, 0xFF))
             .Dice(1.02f, new Color32(0xFF, 0x7A, 0x8A, 0xFF), false)
@@ -57,26 +57,26 @@ public static class BossRosterSetup
         var elder = jack.Clone()
             .Identity("ELDER JACK", "ELDER JACK", "elder", -1, 1, 25, false)
             .SuitRule(BossSuitMode.Fixed, Suit.Spades)
-            .Stats(18, 1, 16, 1.6f, 0.92f, 6.2f, 0.3f, false, 0f)
+            .Stats(32, 1, 16, 1.6f, 0.92f, 6.2f, 0.3f, false, 0f)
             .Faces(A(Dash, 2, 40f), A(Volley, 3, 13.5f), A(Dash, 1, 44f), A(Rain, 4, 21f), A(Dash, 3, 42f), A(Jokers, 2, 19f))
             .Windup(0.13f)
             .Stage(1, new Color32(0x0C, 0x12, 0x22, 0xFF), new Color32(0x2E, 0x3A, 0x8C, 0xFF))
             .Dice(1.06f, new Color32(0x8C, 0xA8, 0xFF, 0xFF), false)
-            .Combo(0.2f)
+            .Combo(0.2f).Chain(0.1f)
             .Bonus(0.15f, A(Roulette, 6, 8f))
             .Multiply(0.09f)
             .Music(queen.MusicIntro, queen.MusicLoop);
 
         // 4. Dama: 4 fases de 10 de vida (uma por naipe)
         queen.Identity("QUEEN", "QUEEN", "boss1", 1, 1, 35, true).SuitRule(BossSuitMode.Phases)
-             .Stats(10, 1, 20, 1.55f, 0.9f, queen.MoveSpeed, 0.3f, false, 0f);
+             .Stats(20, 1, 20, 1.45f, 0.9f, queen.MoveSpeed, 0.3f, false, 0f).Combo(0.35f).Chain(0.2f);
 
         // 5. Rei: naipe por ataque, bem resistente
         king.Identity("KING", "KING", "boss2", 2, 2, 50, false).SuitRule(BossSuitMode.PerAttack)
-            .Stats(28, 1, 26, 1.35f, 0.9f, king.MoveSpeed, 0.5f, false, 25f);
+            .Stats(40, 1, 26, 1.35f, 0.9f, king.MoveSpeed, 0.5f, false, 25f).Chain(0.3f);
 
         // Ás secreto
-        config.SecretBoss.Identity("ACE", "ACE", "", -1, 2, 70, false);
+        config.SecretBoss.Identity("ACE", "ACE", "", -1, 2, 70, false).Chain(0.2f).EditorSetHp(80);
         // Coringa do tutorial
         config.TutorialBoss.Identity("JOKER", "JOKER", "", -1, 0, 0, false);
 

@@ -1,6 +1,6 @@
 # Draw the Odds — portais web (GamePix, CrazyGames, Poki)
 
-Atualizado em 16/11/2026.
+Atualizado em 04/12/2026.
 
 ## Como o código está organizado
 
@@ -57,7 +57,7 @@ SDK oficial **5.39** (`Assets/CrazySDK`, baixado de `sdk.crazygames.com/UnityCra
 
 ### Gerar a build
 1. **Draw the Odds/Portal/CrazyGames** (recompila).
-2. **Draw the Odds/Build CrazyGames**: usa o builder oficial deles (release, Brotli, texturas ASTC e versões de memória limitada para celular, relatório que o portal lê). Leva ~20–25 min. Sai em `Builds/CrazyGamesRelease`: **envie todos os arquivos dessa pasta**.
+2. **Draw the Odds/Build CrazyGames**: usa o builder oficial deles (release, Brotli, texturas ASTC e versões de memória limitada para celular, relatório que o portal lê). Leva ~1 h. Sai em `Builds/CrazyGamesRelease`: **envie todos os arquivos dessa pasta** (inclusive `StreamingAssets/`).
 3. **Draw the Odds/Portal/itch (no SDK)** para voltar.
 
 Testar localmente: `python Tools/serve_webgl.py Builds/CrazyGamesRelease 8126` → `http://localhost:8126` (o SDK roda em modo local, com anúncios de demonstração). **Use `localhost`, não `127.0.0.1`:** o SiteLock da CrazyGames congela o jogo em qualquer outro endereço (código 3 no console). É proteção contra cópia, e no site deles roda normal.
@@ -76,6 +76,7 @@ Testar localmente: `python Tools/serve_webgl.py Builds/CrazyGamesRelease 8126` �
 | Tecla Esc | O jogo não depende dela: **P** pausa (textos dizem "P/ESC") e o toque tem o botão II |
 | Ranking global | Mantido (Supabase); as runs vão com `platform = crazygames` |
 | Tela cheia | Nenhum botão próprio (a CrazyGames tem o dela) |
+| Download inicial ≤ 20 MB (home do celular) | A CrazyGames mede tudo que baixa até o `gameplayStart`. O `Build CrazyGames` tira as músicas de luta do `.data` (~14 MB): cada par intro+loop vira um AssetBundle em `StreamingAssets/Music` (vai junto na pasta da build) e o `GameConfig` fica só com o nome do clipe. `StreamedMusic` baixa os pacotes depois do 1º `gameplayStart`, na ordem dos chefes; a luta que começar antes do pacote chegar fica em silêncio e a música entra quando ele chega. Música do menu/tutorial continua no download inicial. Também tira o `PostProcessData` do Renderer 2D (film grain/SMAA; a câmera não usa pós-processamento). O `GameConfig.asset` e o `Renderer2D.asset` voltam como estavam no fim da build |
 
 ### Enviar (developer.crazygames.com)
 - Submit a game → upload da pasta `Builds/CrazyGamesRelease` → testar no **QA tool** deles.
@@ -83,10 +84,37 @@ Testar localmente: `python Tools/serve_webgl.py Builds/CrazyGamesRelease 8126` �
 - Começa em **Basic Launch** (sem anúncios, 7–21 dias medindo tempo de jogo e retenção); a Full Launch libera os anúncios.
 - Pendências para a Full Launch: salvar o progresso no Data Module (sincroniza entre aparelhos), ajustar com os números da Basic Launch.
 
-## Poki (depois)
-- `DTO_POKI`: `PokiSDK.init()`, `gameLoadingFinished()` no menu, `gameplayStart/Stop`, `commercialBreak()` nos mesmos pontos, `rewardedBreak()` para o "continuar".
-- **Nenhuma requisição externa** (ranking só local, como na GamePix), e as fontes já estão embutidas (ok).
-- A Poki é exigente com **mobile** e com **tempo até a diversão** (o tutorial atual é longo). É a última da fila: entra depois do controle por toque.
+## Poki (integrado em 04/12)
+SDK oficial da Poki para Unity (`game-cdn.poki.com/wrappers/v3/unity2022.zip`, o mesmo que a Poki indica para o Unity 6): `Assets/PokiSDK/PokiUnitySDK.cs` (envolto em `#if DTO_POKI`) + `Assets/PokiSDK/Plugins/PokiSDKBridge.jslib` (`defineConstraints: DTO_POKI`) + template `Assets/WebGLTemplates/poki-template` (screenshots do loader e miniatura trocadas pelas do jogo).
+
+### Gerar a build
+1. **Draw the Odds/Portal/Poki** (recompila).
+2. **Draw the Odds/Build Poki** → `Builds/Poki` (o zip `Builds/DrawTheOdds_Poki.zip` é feito depois, com o conteúdo da pasta na raiz).
+3. **Draw the Odds/Portal/itch (no SDK)** para voltar.
+
+Sem o Editor aberto (batch), para qualquer portal: `PortalBatch.Select -portal Poki` (com `-quit`) e depois `PortalBatch.Build -portal Poki` (ver comentário no fim de `Editor/PortalBuild.cs`).
+
+Configurações da build (recomendadas pela Poki; voltam ao normal depois): compressão **desligada** (o CDN deles comprime), nomes com hash, data caching, só exceções explícitas, IL2CPP Master, strip engine code e **sem a tela "Made with Unity"** (a Poki proíbe splash/branding).
+
+### O que o jogo faz na Poki
+| Regra da Poki | Como ficou |
+|---|---|
+| `gameLoadingFinished` | Assim que o SDK responde (a cena do jogo já carregou) |
+| `gameplayStart/Stop` | Mesmo controle da CrazyGames (`PortalRunner`): só na mudança, nunca repetido, nada durante anúncio. O 1º start é no clique em JOGAR (input do jogador), não no load |
+| `commercialBreak` antes de voltar a jogar | **Sem trava própria** (a Poki proíbe timers; ela decide quando vira anúncio). Pontos: menu → JOGAR / INFINITO, sair da pausa (RESUME), entre chefes (cortina fechada) e RECOMEÇAR |
+| Nunca de "jogo → menu" | MAIN MENU volta sem anúncio (`AdsOnNavigation` só vale na GamePix) |
+| `rewardedBreak` | "► AD: RETRY THIS BOSS" ao lado do RECOMEÇAR (mesmo tamanho), 1 recompensa por anúncio, só com `withReward = true`. Com adblock o botão nem aparece (sem mensagem própria) |
+| Som e input no anúncio | Zerados (`AudioListener.volume = 0`, `GameManager.Update` congela) |
+| Sem requisições externas | `Portal.AllowExternalRequests = false` → ranking **só local** |
+| Idioma | `PokiSDK.getLanguage()` → EN/PT/ES/FR/DE/IT, se o jogador nunca escolheu |
+| Pílula da Poki no celular | Fica no topo, no centro: o botão II do toque vai para a esquerda (x −52) só na Poki |
+| Build limpa | `?devkeys=1` e `?fakeads=1` são ignorados em qualquer portal |
+| 16:9 / tela cheia | Igual aos outros portais (`Arena` + `StretchFill`) |
+
+### Testar e enviar
+- **Poki Inspector** (`inspector.poki.dev`): arrastar a pasta `Builds/Poki` (ou o zip). Mostra o log dos eventos do SDK e simula anúncios. Conferir a ordem: `gameLoadingFinished` → `commercialBreak` (JOGAR) → `gameplayStart` → ... → `gameplayStop` → `commercialBreak` → `gameplayStart`.
+- Enviar pelo painel do Poki for Developers (app.poki.dev) ou pela CLI `poki-cli`. Thumbnails estáticas e animadas são pedidas para o lançamento global (`Docs/store` tem capas e vídeos).
+- O `index.html` da pasta é só local: a Poki gera o dela a partir do `index.json`.
 
 ## Balanceamento para portal
 **Aplicado em 17/11:** continuar com anúncio recompensado (item 1), JOGAR direto no Valete com dicas curtas (item 2) e o modo infinito liberado ao vencer a Dama (item 4, com "regras da casa" a partir da rodada 4). O item 3 (Valete mais fácil) espera os números reais dos portais.

@@ -122,6 +122,7 @@ public class GameManager : MonoBehaviour
         // Portal (CrazyGames etc.): inicia o SDK. Quando ele responder, aplica o idioma do jogador
         // (só se ele nunca escolheu um nas Opções).
         Portal.Init();
+        StreamedMusic.OnLoaded += OnStreamedMusic;
         Portal.OnReady -= ApplyPortalLanguage;
         Portal.OnReady += ApplyPortalLanguage;
         if (Portal.Ready) ApplyPortalLanguage();
@@ -226,6 +227,7 @@ public class GameManager : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         if (level != null) Arena.OnChanged -= level.Refit;
+        StreamedMusic.OnLoaded -= OnStreamedMusic;
     }
 
     private void Update()
@@ -274,17 +276,30 @@ public class GameManager : MonoBehaviour
     // JOGAR: direto no Valete, com a dificuldade escolhida no menu e dicas curtas na tela.
     public void StartRun()
     {
-        if (State != GameState.Title) return;
+        if (State != GameState.Title || leaving) return;
         EndlessMode = false;
-        StartCoroutine(BeginBoss(0));
+        StartCoroutine(AdBeforeGameplay(BeginBoss(0)));
     }
 
     // INFINITO: chefes em sequência, cada rodada mais forte (liberado depois de vencer a Dama).
     public void StartEndless()
     {
-        if (State != GameState.Title || !EndlessUnlocked) return;
+        if (State != GameState.Title || !EndlessUnlocked || leaving) return;
         EndlessMode = true;
-        StartCoroutine(BeginEndlessRound(1));
+        StartCoroutine(AdBeforeGameplay(BeginEndlessRound(1)));
+    }
+
+    // Poki: "menu → jogar" é um ponto de commercialBreak (ela decide se mostra ou não).
+    // Nos outros portais/itch vai direto. "leaving" segura cliques repetidos durante o anúncio.
+    private IEnumerator AdBeforeGameplay(IEnumerator next)
+    {
+        if (Portal.AdsBeforeGameplay)
+        {
+            leaving = true;
+            yield return Portal.Interstitial();
+            leaving = false;
+        }
+        yield return next;
     }
 
     // Tela de dificuldade (depois do tutorial ou no Skip Tutorial) e então o 1º chefe.
@@ -326,14 +341,35 @@ public class GameManager : MonoBehaviour
 
     public void ResumeGame()
     {
+        // Poki: sair da pausa e voltar a jogar = gameplayStop → commercialBreak → gameplayStart.
+        // O jogo continua pausado (tempo parado, sem input) até o anúncio acabar.
+        if (Portal.AdsBeforeGameplay && State == GameState.Playing)
+        {
+            if (!leaving) StartCoroutine(ResumeAfterAd());
+            return;
+        }
+        ResumeNow();
+    }
+
+    private void ResumeNow()
+    {
         ui.Pause.Close();
         GameTime.SetPaused(false);
+    }
+
+    private IEnumerator ResumeAfterAd()
+    {
+        leaving = true;
+        ui.Pause.Close();
+        yield return Portal.Interstitial();
+        leaving = false;
+        if (State == GameState.Playing) GameTime.SetPaused(false);
     }
 
     public void SkipTutorialFromPause()
     {
         if (!IsTutorial || State != GameState.Playing) return;
-        ResumeGame();
+        ResumeNow();
         SkipTutorial();
     }
 
@@ -708,6 +744,13 @@ public class GameManager : MonoBehaviour
         else AudioManager.Music(config.GameMusic);
     }
 
+    // Build da CrazyGames: a música da luta chega depois (StreamedMusic). Se a luta começou em
+    // silêncio porque o pacote ainda baixava, toca agora.
+    private void OnStreamedMusic()
+    {
+        if (!AudioManager.HasMusic && (State == GameState.Playing || State == GameState.Transition)) ApplyMusicChoice();
+    }
+
     // Chamado pelas opções ao trocar a trilha: aplica na hora se estiver lutando com um chefe.
     public void ApplyMusicChoice()
     {
@@ -846,12 +889,15 @@ public class GameManager : MonoBehaviour
 
         // Venceu a Dama pela primeira vez: libera o modo infinito.
         bool unlockedNow = !EndlessMode && CurrentBossData.UnlocksEndless && !EndlessUnlocked;
+        bool twins = CurrentBossData.Twin;
         if (unlockedNow) EndlessUnlocked = true;
         string chipText = $"+{chips} " + Loc.Pick("CHIPS", "FICHAS", "FICHAS", "JETONS", "CHIPS", "FICHE");
         string sub = unlockedNow ? Loc.Pick("ENDLESS MODE UNLOCKED!", "MODO INFINITO LIBERADO!", "¡MODO INFINITO DESBLOQUEADO!",
                                             "MODE INFINI DÉBLOQUÉ !", "ENDLOSMODUS FREIGESCHALTET!", "MODALITÀ INFINITA SBLOCCATA!") + "  ·  " + chipText
-                                 : "DEFEATED  ·  " + chipText;
-        ui.ShowBanner(sub, BossTitle(CurrentBossData) + " FOLDED!", unlockedNow ? 2.6f : 2f);
+                                 : (twins ? Loc.Pick("BOTH DEFEATED", "DERROTADOS", "DERROTADOS", "VAINCUS", "BESIEGT", "SCONFITTI")
+                                         : Loc.Pick("DEFEATED", "DERROTADO", "DERROTADO", "VAINCU", "BESIEGT", "SCONFITTO")) + "  ·  " + chipText;
+        // Gêmeos: texto no plural ("VALETES GÊMEOS SAÍRAM DA MESA!"); a tradução fica no Loc.cs
+        ui.ShowBanner(sub, BossTitle(CurrentBossData) + (twins ? " BOTH FOLDED!" : " FOLDED!"), unlockedNow ? 2.6f : 2f);
         yield return new WaitForSeconds(unlockedNow ? 3f : 2.4f);
         // Boatos novos: um aviso por boato (o texto completo fica no mural da taverna)
         foreach (int rumor in rumors)
@@ -1204,6 +1250,7 @@ public class GameManager : MonoBehaviour
     public static string DebugSlow(string scale)
     {
         FusionController.SetTimeScale(float.Parse(scale, System.Globalization.CultureInfo.InvariantCulture));
+        ShockRing.DebugScaledTime = Time.timeScale < 1f; // ondas de choque também ficam lentas (para os prints)
         return "ts " + Time.timeScale;
     }
 
@@ -1264,7 +1311,7 @@ public class GameManager : MonoBehaviour
     // F1 = fusão (+)  F2 = morrer  F3 = libera o infinito  F4 = acerto crítico  F5 = pacote de cartas
     // (Lido na primeira vez que é usado, no Update: o Unity não deixa ler a URL num inicializador estático.)
     private static bool? devKeys;
-    private static bool DevKeys => devKeys ??= Application.absoluteURL != null && Application.absoluteURL.Contains("devkeys=1");
+    private static bool DevKeys => devKeys ??= Portal.DebugUrlFlagsAllowed && Application.absoluteURL != null && Application.absoluteURL.Contains("devkeys=1");
 
     private void HandleDevKeys(Keyboard kb)
     {
@@ -1350,6 +1397,6 @@ public class GameManager : MonoBehaviour
         if (i >= Instance.activeBosses.Count) return "no boss " + i;
         var b = Instance.activeBosses[i];
         for (int k = 0; k < n && !b.IsDead && b.IsVulnerable; k++) b.ReceiveCard(new Card(Suit.Clubs, b.SecretNumber), b.transform.position);
-        return $"boss {i} hp {b.CurrentHp} phase {b.Phase}";
+        return $"boss {i} hp {b.CurrentHp}/{b.Data.MaxHp} phase {b.Phase} suit {b.Suit}";
     }
 }

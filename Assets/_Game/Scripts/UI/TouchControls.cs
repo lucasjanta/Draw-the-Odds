@@ -46,7 +46,11 @@ public class TouchControls : MonoBehaviour
         tc.redraw = TouchButton.CreateCard(play, "Redraw", gm.Config.CardBack, PixelIcons.Redraw, 48f, new Vector2(1f, 0f), new Vector2(-58f, 142f));
         tc.redraw.OnDown += gm.Redraw;
 
-        var pause = TouchButton.Create(play, "Pause", "II", 32f, new Vector2(0.5f, 1f), new Vector2(0f, -22f), MiscColor, 12f); // 32: dedo acerta fácil
+        // Poki: no celular ela desenha a "pílula" dela no topo, no centro: o botão de pausa vai um pouco
+        // para a esquerda para não ficar embaixo dela.
+        const float PokiPauseX = -52f;
+        float PauseX = Portal.Current == Portal.Kind.Poki ? PokiPauseX : 0f;
+        var pause = TouchButton.Create(play, "Pause", "II", 32f, new Vector2(0.5f, 1f), new Vector2(PauseX, -22f), MiscColor, 12f); // 32: dedo acerta fácil
         pause.OnDown += gm.TogglePauseFromButton;
 
         VirtualInput.OnModeChanged += tc.Refresh;

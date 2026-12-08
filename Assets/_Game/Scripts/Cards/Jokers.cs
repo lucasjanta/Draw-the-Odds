@@ -80,8 +80,8 @@ public static class Jokers
     // Tudo ou Nada: +1 de dano em todo acerto, mas −3 de vida máxima
     public static int FlatBonus => Has(JokerId.AllIn) ? 1 : 0;
     public static int MaxHpDelta => Has(JokerId.AllIn) ? -3 : 0;
-    // Ás no Bolso: crítico +3
-    public static int CritBonus => Has(JokerId.PocketAce) ? 3 : 0;
+    // Ás no Bolso: crítico +2
+    public static int CritBonus => Has(JokerId.PocketAce) ? 2 : 0;
     // Cofrinho: fichas ganhas na run x1,5
     public static float ChipMultiplier => Has(JokerId.PiggyBank) ? 1.5f : 1f;
 
@@ -90,7 +90,8 @@ public static class Jokers
     public static int ExtraStartingHand => Has(JokerId.BigHand) ? 1 : 0;
     public static float ExtraFusionSeconds => Has(JokerId.StoppedClock) ? 5f : 0f;
     public static bool FusionPreview => Has(JokerId.StoppedClock);
-    public static bool WildMerges => Has(JokerId.WildCard);
+    // Botas Ligeiras: anda 25% mais rápido (PlayerController.ApplyHorizontalMovement)
+    public static float MoveSpeedMultiplier => Has(JokerId.SwiftBoots) ? 1.25f : 1f;
     public static bool NearMissCrit => Has(JokerId.NearMiss);
     public static bool ShowParity => HasLine(JokerId.LoadedDie);
     public static bool ShowHalf => Has(JokerId.HawkEye);       // Olho de Lince: também diz se é a metade de baixo ou de cima
